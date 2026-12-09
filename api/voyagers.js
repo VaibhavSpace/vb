@@ -13,15 +13,19 @@ async function position(command, date, signal) {
   if (!response.ok) throw new Error('Horizons unavailable');
   const {result, error} = await response.json();
   const row = !error && result?.match(/\$\$SOE\s*\n\s*([^\r\n]+)/)?.[1].split(',');
-  const coords = row?.slice(2,5).map(Number);
-  if (!coords || coords.length !== 3 || !coords.every(Number.isFinite) || Math.hypot(...coords)<100) {
+  const fields = Array.isArray(row) ? row.slice(2,5) : [];
+  const coords = fields.map(value => value.trim() ? Number(value) : NaN);
+  if (coords.length !== 3 || !coords.every(Number.isFinite) || Math.hypot(...coords)<100) {
     throw new Error('Missing spacecraft vector');
   }
   return coords;
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== 'GET') return res.setHeader('Allow','GET').status(405).end();
+  if (req.method !== 'GET') {
+    res.setHeader('Allow','GET');
+    return res.status(405).end();
+  }
   const date = new Date().toISOString().slice(0,10);
   const timer = new AbortController();
   const timeout = setTimeout(() => timer.abort(), 8000);
