@@ -258,7 +258,9 @@ footer{margin-top:12px}
 .chapter{display:flex;flex-direction:column;align-items:center;min-height:clamp(235px,43vh,470px);padding:clamp(32px,7vh,64px) 8px 32px}
 .chapter[hidden],.home-content[hidden]{display:none}
 .chapter-title{font:400 clamp(2rem,5vw,2.65rem)/1.16 InstrumentSerif,Georgia,serif;text-align:center;text-align-last:center}
-.chapter .page-links{margin:14px 0 0}
+.thought-entry{align-self:stretch;text-align:left;text-align-last:left;margin:1rem 0}
+.thought-meta{font-family:ui-monospace,monospace;text-transform:none;font-size:.8em;white-space:nowrap;margin-inline-start:.35em;opacity:.72}
+.chapter .page-links{margin:0 0 14px}
 .chapter .page-links a[aria-current=page]{font-style:italic}
 
 .text-action:is(:hover,:focus-visible){text-decoration:none}
@@ -282,3 +284,10 @@ footer{margin-top:12px}
 }
 
 
+
+.birthday-essay{width:100%;max-width:62ch;line-height:1.65;text-align:left}
+.birthday-essay img{display:block;width:100%;height:auto;border-radius:12px;margin:1.3rem 0}
+.birthday-essay p,.birthday-essay li{text-align:left;text-align-last:auto}
+.birthday-essay .post-meta{font:700 1em/1.5 Carbon,monospace;text-transform:none;font-variant-caps:normal;text-align:center;text-align-last:center;margin-top:.5rem}
+.birthday-essay ol{list-style:decimal;padding-inline-start:2em;margin:1.2rem 0}
+.birthday-essay li{padding-inline-start:.3em;margin-bottom:.8em}

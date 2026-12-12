@@ -270,7 +270,9 @@ footer{margin-top:12px}
 .chapter{display:flex;flex-direction:column;align-items:center;min-height:clamp(235px,43vh,470px);padding:clamp(32px,7vh,64px) 8px 32px}
 .chapter[hidden],.home-content[hidden]{display:none}
 .chapter-title{font:400 clamp(2rem,5vw,2.65rem)/1.16 InstrumentSerif,Georgia,serif;text-align:center;text-align-last:center}
-.chapter .page-links{margin:14px 0 0}
+.thought-entry{align-self:stretch;text-align:left;text-align-last:left;margin:1rem 0}
+.thought-meta{font-family:ui-monospace,monospace;text-transform:none;font-size:.8em;white-space:nowrap;margin-inline-start:.35em;opacity:.72}
+.chapter .page-links{margin:0 0 14px}
 .chapter .page-links a[aria-current=page]{font-style:italic}
 
 .text-action:is(:hover,:focus-visible){text-decoration:none}
@@ -510,8 +512,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div>
 </main>
 <main class="chapter" aria-labelledby="chapter-heading" hidden>
-<h2 class="chapter-title" id="chapter-heading" tabindex="-1"></h2>
 <nav class="page-links" aria-label="Site navigation"><a class="text-action" href="#home" data-destination="home"><span class="rainbow-text">Home</span></a><a class="text-action" href="#thoughts" data-destination="thoughts"><span class="rainbow-text">Thoughts</span></a><a class="text-action" href="#minis" data-destination="minis"><span class="rainbow-text">Minis</span></a></nav>
+<h2 class="chapter-title" id="chapter-heading" tabindex="-1"></h2>
+<p id="birthday-post" class="thought-entry"><a class="text-action" href="thoughts/i-turned-37.html"><span class="rainbow-text">I turned 37 today…</span></a> <span class="thought-meta"><time datetime="2026-12-10">10 Dec 2026</time> · 2 min read</span></p>
 </main>
 <script>
 (() => {
@@ -522,6 +525,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const key=location.hash.slice(1);
     const title=key==='thoughts'?'Thoughts':key==='minis'?'Minis':'';
     main.hidden=Boolean(title);chapter.hidden=!title;heading.textContent=title;
+    document.getElementById('birthday-post').hidden=key!=='thoughts';
     for(const link of chapter.querySelectorAll('nav a')){
       if(link.dataset.destination===key)link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
