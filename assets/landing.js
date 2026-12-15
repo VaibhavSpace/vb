@@ -1,43 +1,78 @@
-(() => {
-  const page = document.querySelector('.page');
-  const root = document.documentElement;
-  const portrait = page.querySelector('.portrait');
-  if(!portrait)return;
-  const images = Array.from(portrait.querySelectorAll('.portrait-night'));
-  const choices = portrait.querySelector('.portrait-choices');
-  const buttons = Array.from(choices.querySelectorAll('button'));
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let active = 0, timer, manual = false;
-  function showPortrait() {
-    clearTimeout(timer);
-    const dark = root.dataset.theme === 'dark';
-    const ready = image => image.complete && image.naturalWidth > 0;
-    if (dark && !ready(images[active]) && ready(images[1-active])) active = 1-active;
-    const visible = dark && ready(images[active]);
-    portrait.toggleAttribute('data-ready', visible);
-    portrait.toggleAttribute('data-failed', dark && images.every(image => image.complete && !image.naturalWidth));
-    portrait.querySelector('.portrait-day').setAttribute('aria-hidden', String(visible));
-    images.forEach((image, i) => {
-      image.classList.toggle('is-active', i === active);
-      image.setAttribute('aria-hidden', String(!visible || i !== active));
-      buttons[i].setAttribute('aria-pressed', String(i === active));
-    });
-    choices.hidden = !dark || !images.every(ready);
-    if (!choices.hidden && !manual && !motion.matches && !document.hidden && !page.inert) {
-      timer = setTimeout(() => { active = 1-active; showPortrait(); }, 14000);
+function initHome() {
+  (() => {
+    const page = document.querySelector('.page');
+    const root = document.documentElement;
+    const portrait = page.querySelector('.portrait');
+    if(!portrait)return;
+    const images = Array.from(portrait.querySelectorAll('.portrait-night'));
+    const choices = portrait.querySelector('.portrait-choices');
+    const buttons = Array.from(choices.querySelectorAll('button'));
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let active = 0, timer, manual = false;
+    function showPortrait() {
+      clearTimeout(timer);
+      const dark = root.dataset.theme === 'dark';
+      const ready = image => image.complete && image.naturalWidth > 0;
+      if (dark && !ready(images[active]) && ready(images[1-active])) active = 1-active;
+      const visible = dark && ready(images[active]);
+      portrait.toggleAttribute('data-ready', visible);
+      portrait.toggleAttribute('data-failed', dark && images.every(image => image.complete && !image.naturalWidth));
+      portrait.querySelector('.portrait-day').setAttribute('aria-hidden', String(visible));
+      images.forEach((image, i) => {
+        image.classList.toggle('is-active', i === active);
+        image.setAttribute('aria-hidden', String(!visible || i !== active));
+        buttons[i].setAttribute('aria-pressed', String(i === active));
+      });
+      choices.hidden = !dark || !images.every(ready);
+      if (!choices.hidden && !manual && !motion.matches && !document.hidden && portrait.isConnected && !page.inert) {
+        timer = setTimeout(() => { active = 1-active; showPortrait(); }, 14000);
+      }
     }
+    buttons.forEach((button, i) => button.addEventListener('click', () => { manual = true; active = i; showPortrait(); }));
+    images.forEach(image => {
+      image.addEventListener('load', showPortrait);
+      image.addEventListener('error', showPortrait);
+    });
+    new MutationObserver(showPortrait).observe(root, {attributes:true, attributeFilter:['data-theme']});
+    new MutationObserver(showPortrait).observe(page, {attributes:true, attributeFilter:['inert']});
+    document.addEventListener('visibilitychange', showPortrait);
+    motion.addEventListener('change', showPortrait);
+    document.addEventListener('site-navigation',showPortrait);
+    showPortrait();
+  })();
+  (() => {
+    const ticker=document.querySelector('.ticker');
+    if(!ticker)return;
+    const preference=matchMedia('(prefers-reduced-motion: reduce)');
+    function updatePreference(){
+      ticker.tabIndex=preference.matches?-1:0;
+      if(preference.matches){ticker.removeAttribute('role');ticker.removeAttribute('aria-label');ticker.removeAttribute('aria-pressed');}
+      else {ticker.setAttribute('role','button');ticker.setAttribute('aria-pressed','false');ticker.setAttribute('aria-label','Pause tools ticker');}
+    }
+    function toggle(){
+      if(preference.matches)return;
+      const pause=ticker.getAttribute('aria-pressed')!=='true';
+      ticker.setAttribute('aria-pressed',String(pause));ticker.setAttribute('aria-label',pause?'Resume tools ticker':'Pause tools ticker');
+    }
+    ticker.addEventListener('click',toggle);
+    ticker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+    preference.addEventListener('change',updatePreference);updatePreference();
+  })();
+
+  for (const icon of document.querySelectorAll('.brand-icon')) {
+    const reveal = () => { if(icon.naturalWidth>0)icon.closest('a').classList.add('brand-loaded'); };
+    icon.addEventListener('load',reveal);reveal();
   }
-  buttons.forEach((button, i) => button.addEventListener('click', () => { manual = true; active = i; showPortrait(); }));
-  images.forEach(image => {
-    image.addEventListener('load', showPortrait);
-    image.addEventListener('error', showPortrait);
-  });
-  new MutationObserver(showPortrait).observe(root, {attributes:true, attributeFilter:['data-theme']});
-  new MutationObserver(showPortrait).observe(page, {attributes:true, attributeFilter:['inert']});
-  document.addEventListener('visibilitychange', showPortrait);
-  motion.addEventListener('change', showPortrait);
-  showPortrait();
-})();
+  for (const button of document.querySelectorAll('.bio-toggle')) {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      panel.setAttribute('aria-hidden', String(!open));
+      panel.toggleAttribute('inert', !open);
+    });
+  }
+}
 
 (() => {
   const button = document.getElementById('music');
@@ -124,30 +159,7 @@
   window.addEventListener('pageshow',event=>{if(event.persisted&&wanted)sync();});
   label();sync();
 })();
-;
-(() => {
-  const ticker=document.querySelector('.ticker');
-  if(!ticker)return;
-  const preference=matchMedia('(prefers-reduced-motion: reduce)');
-  function updatePreference(){
-    ticker.tabIndex=preference.matches?-1:0;
-    if(preference.matches){ticker.removeAttribute('role');ticker.removeAttribute('aria-label');ticker.removeAttribute('aria-pressed');}
-    else {ticker.setAttribute('role','button');ticker.setAttribute('aria-pressed','false');ticker.setAttribute('aria-label','Pause tools ticker');}
-  }
-  function toggle(){
-    if(preference.matches)return;
-    const pause=ticker.getAttribute('aria-pressed')!=='true';
-    ticker.setAttribute('aria-pressed',String(pause));ticker.setAttribute('aria-label',pause?'Resume tools ticker':'Pause tools ticker');
-  }
-  ticker.addEventListener('click',toggle);
-  ticker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
-  preference.addEventListener('change',updatePreference);updatePreference();
-})();
 
-for (const icon of document.querySelectorAll('.brand-icon')) {
-  const reveal = () => { if(icon.naturalWidth>0)icon.closest('a').classList.add('brand-loaded'); };
-  icon.addEventListener('load',reveal);reveal();
-}
 const root = document.documentElement;
 const toggle = document.querySelector('#theme');
 function updateThemeLabel() {
@@ -183,7 +195,8 @@ async function loadVisits() {
   const countNode = document.querySelector('#count');
   const flagNode = document.querySelector('#country');
   const showFlag = code => {
-    flagNode.textContent = String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))) + ' ' + code;
+    flagNode.hidden = false;
+    flagNode.textContent = String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0)));
     flagNode.title = countryName(code);
     flagNode.setAttribute('aria-label', flagNode.title);
   };
@@ -194,7 +207,15 @@ async function loadVisits() {
     if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(saved)) session = saved;
     sessionStorage.setItem('visit-session',session);
   } catch {}
-  countNode.textContent = flagNode.textContent = 'Loading';
+  // During an outage show only the supplied starting value or a confirmed server total.
+  const startingCount = 8489;
+  try {
+    const savedCount = Number(localStorage.getItem('confirmed-visits'));
+    if (Number.isSafeInteger(savedCount) && savedCount >= startingCount) {
+      countNode.textContent = savedCount.toLocaleString('en-US');
+      countNode.title = 'Last confirmed count';
+    }
+  } catch {}
   const request = () => fetch('/api/visit', {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({session}),
     signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12500):undefined
@@ -207,38 +228,21 @@ async function loadVisits() {
         currentCountry = data.country;
         locationNode.textContent = '· ' + [data.city,countryName(data.country)].filter(Boolean).join(', ').normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1');
       }
-      if (Number.isSafeInteger(data.count)) {
-        countNode.textContent = data.count.toLocaleString();
-        if (/^[A-Z]{2}$/.test(data.lastCountry)) {
-          showFlag(data.lastCountry);
-        } else {
-          flagNode.textContent = data.count === 1 ? 'First visit' : 'Unknown';
-        }
+      if (Number.isSafeInteger(data.count) && data.count >= startingCount) {
+        countNode.textContent = data.count.toLocaleString('en-US');
+        countNode.removeAttribute('title');
+        try { localStorage.setItem('confirmed-visits',String(data.count)); } catch {}
+        if (/^[A-Z]{2}$/.test(data.lastCountry)) showFlag(data.lastCountry);
+        else if (currentCountry) showFlag(currentCountry);
         return;
       }
       if (data.status === 'storage_unconfigured') break;
     } catch { /* Retry once with the same session so the count stays idempotent. */ }
     if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 1200));
   }
-  countNode.textContent = 'Unavailable';
-  if (currentCountry) {
-    flagNode.parentElement.firstChild.textContent = 'Your country ';
-    showFlag(currentCountry);
-  } else {
-    flagNode.textContent = 'Unavailable';
-  }
+  if (currentCountry) showFlag(currentCountry);
 }
 loadVisits().catch(()=>{});
-;
-for (const button of document.querySelectorAll('.bio-toggle')) {
-  const panel = document.getElementById(button.getAttribute('aria-controls'));
-  button.addEventListener('click', () => {
-    const open = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(open));
-    panel.setAttribute('aria-hidden', String(!open));
-    panel.toggleAttribute('inert', !open);
-  });
-}
 ;
 (() => {
   let audio,noise,lastDrop=-1000;
@@ -308,7 +312,7 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let width, height, scale, cx, cy, yaw, tilt, zoom, goalZoom, goalYaw, goalTilt;
   let night, expanded=false, time=0, lastFrame=0, frame=0, drag=null, activePlanet=null;
-  let basis, hitPlanets=[], ripples=[];
+  let basis, hitPlanets=[];
   const cameraDistance=1120;
   let seed=1628;
   function random(){ seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296; }
@@ -385,54 +389,56 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     return {x:radius*cos(angle), z:radius*sin(angle), y:(random()-.5)*(1-radius)*.4,
       size:.35+random()**3*.92, color:['#bdcceb','#d1deee','#ffe3c3'][i%3]};
   });
-  // Cache M31 in disk coordinates. Vary the tilt and position angle at draw time.
-  let spiralDisk;
-  function andromedaDisk(){
-    if(spiralDisk)return spiralDisk;
-    const disk=document.createElement('canvas');
-    disk.width=disk.height=1536;
-    const ink=disk.getContext('2d');
-    ink.translate(768,768);
-    const glow=ink.createRadialGradient(0,0,0,0,0,750);
-    for(const [stop,color] of [[0,'#fff5cf'],[.11,'#e9b380ba'],[.4,'#a8959855'],[.75,'#5b87bf29'],[1,'#45689100']])
-      glow.addColorStop(stop,color);
-    ink.fillStyle=glow;
-    ink.fillRect(-768,-768,1536,1536);
-    let state=31;
-    const noise=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
-    // Warped rings of blue stars with dark lanes along the inner edges.
-    for(let layer=0;layer<3;layer++){
-      const dust=layer===1;
-      ink.globalCompositeOperation=dust?'source-over':'lighter';
-      ink.fillStyle=['#ffe3c917','#110e1845','#9fcfff4a'][layer];
-      for(let i=0;i<48000;i++){
-        const a=noise()*tau;
-        const ring=.24+Math.floor(noise()*4)*.163;
-        const bend=.044*sin(2*a+ring*9)+.016*cos(5*a-ring*12)+.008*sin(19*a+ring*30);
-        const spread=(noise()+noise()+noise()-1.5)*(dust?.045:.108);
-        const r=layer===0?noise()**1.55*.93:ring+bend+spread-(dust?.042:0);
-        const size=dust?2+noise()*8:.7+noise()**5*4;
-        ink.fillRect(750*r*cos(a),750*r*sin(a),size,size);
-      }
-    }
-    spiralDisk=disk;
+  // NASA/JPL-Caltech/UCLA, WISE PIA12832. Keep the full mosaic off the initial load.
+  const assetBase = new URL('.', document.currentScript.src);
+  const andromedaPreview = new Image();
+  const andromedaPhoto = new Image();
+  let previewDisk, fullDisk;
+  function prepareAndromeda(image, size) {
+    const disk = document.createElement('canvas');
+    disk.width = size;
+    disk.height = size;
+    const ink = disk.getContext('2d');
+    const half = size / 2;
+    ink.translate(half, half);
+    ink.rotate(-.405);
+    // The disk fills the middle of the square WISE field.
+    const side = size * 1.58;
+    ink.drawImage(image, -side/2, -side/2, side, side);
+    ink.rotate(.405);
+    ink.scale(1,.63);
+    const mask = ink.createRadialGradient(0,0,0,0,0,half);
+    mask.addColorStop(0,'black');
+    mask.addColorStop(.66,'black');
+    mask.addColorStop(1,'transparent');
+    ink.globalCompositeOperation = 'destination-in';
+    ink.fillStyle = mask;
+    ink.fillRect(-half,-size,size,2*size);
     return disk;
   }
+  andromedaPreview.onload = () => {
+    previewDisk = prepareAndromeda(andromedaPreview, 512);
+    refresh();
+  };
+  andromedaPhoto.onload = () => {
+    fullDisk = prepareAndromeda(andromedaPhoto, 4096);
+    refresh();
+  };
   function andromedaView(focus){
-    const x=focus?cx:width*.854, y=focus?cy:height*.23;
-    const radius=focus?Math.min(width*.53,height*.66)*zoom:Math.min(width*.118,height*.155);
-    if(!focus && width<760)return;
+    if (!focus && width < 760) return;
+    if (!andromedaPreview.src) andromedaPreview.src = new URL('andromeda-preview.webp',assetBase);
+    if (focus && !andromedaPhoto.src) andromedaPhoto.src = new URL('andromeda-wise.jpg',assetBase);
+    const disk = focus && fullDisk ? fullDisk : previewDisk;
+    if (!disk) return;
+    const x = focus ? cx : width*.854, y = focus ? cy : height*.23;
+    const radius = focus ? Math.min(width*.58,height*.79)*zoom : Math.min(width*.13,height*.18);
     ctx.save();
     ctx.translate(x,y);
-    ctx.rotate(focus?yaw-.16:-.38);
-    ctx.globalAlpha=focus?1:.76;
-    ctx.save();
-    ctx.scale(1,focus?clamp(sin(tilt)*.72,.14,1):.29);
-    ctx.drawImage(andromedaDisk(),-radius,-radius,2*radius,2*radius);
-    ctx.restore();
-    ctx.scale(1,.64);
-    const core=radius*.31;
-    dot(0,0,core,radial(0,0,core,[[0,'#fffff2'],[.09,'#fff5cdde'],[.36,'#ffbb834d'],[1,'#ffb76b00']]));
+    ctx.rotate(focus ? yaw-.12 : -.38);
+    ctx.scale(1,focus ? clamp(sin(tilt)*2.4,.35,2.1) : 1);
+    ctx.globalCompositeOperation='screen';
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(disk,-radius,-radius,2*radius,2*radius);
     ctx.restore();
     if(!focus)chartHits.push({x,y,r:radius*.58,area:'andromeda',name:'M31'});
   }
@@ -536,7 +542,7 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
   const objectMenu=document.querySelector('#sky-object'), nav=document.querySelector('#sky-nav');
   const skySource=document.querySelector('#sky-source'), picked=document.querySelector('#picked');
   const sources={
-    andromeda:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/',
+    andromeda:'https://science.nasa.gov/photojournal/our-neighbor-andromeda/',
     oort:'https://science.nasa.gov/solar-system/oort-cloud/facts/',
     companions:'https://www.johnstonsarchive.net/astro/astmoontable.html',
     moons:'https://ssd.jpl.nasa.gov/sats/elem/', belt:'https://science.nasa.gov/solar-system/asteroids/',
@@ -680,7 +686,12 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
   parentMenu.addEventListener('change',()=>{if(area==='companions')smallHost=parentMenu.value;else host=parentMenu.value;go(area);});
   objectMenu.addEventListener('change',()=>{selected=objectMenu.value;describe();refresh();});
   function specialView(){return expanded&&night&&area!=='solar'&&area!=='oort'&&area!=='galaxy';}
-  function limitZoom(){return night?(specialView() ? .65 : galaxyLimit):1;}
+  function limitZoom(){
+    if (!night) return 1;
+    if (area==='andromeda') return .25;
+    return specialView() ? .65 : galaxyLimit;
+  }
+  function maximumZoom(){return area==='andromeda' ? 6 : 1.9;}
   function selectHit(hit){
     if(!hit)return false;
     if(hit.area && !expanded)setExpanded(true);
@@ -945,7 +956,7 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     const pulse=s.kind==='jelly'?.72+.4*(.5+.5*sin(s.stroke)):1;
     const speed=s.species.speed*pulse*(1+s.boost)*pool.k;
     // Slow into the shoal and turn in place when a new tap is behind us.
-    const approach=clamp(distance*.98,17*pool.k,Math.max(width,height)*.38);
+    const approach=clamp(distance*.52,9*pool.k,Math.max(width,height)*.19);
     const velocity=s.target.gather?approach*Math.max(.06,cos(delta)):speed;
     const step=Math.min(velocity*dt,distance);
     s.u=clamp(s.u+cos(s.angle)*step/pool.w,.055,.945);
@@ -1077,6 +1088,96 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     waterLayer(glints,zoom*1.24+sin(time*.16)*.017,cos(time*.18)*13*swell,sin(time*.14)*14*swell);
     ctx.restore();
   }
+  // Keep the waves in pond coordinates so the same water stays under the camera when zooming.
+  let waves, lastStroke;
+  function createWaves(){
+    const cell=Math.max(Math.min(width,height)/216,Math.max(width,height)/424);
+    const w=Math.max(4,Math.round(width/cell)),h=Math.max(4,Math.round(height/cell));
+    let now=new Float32Array(w*h),old=new Float32Array(w*h);
+    const drag=new Float32Array(w*h), map=new ImageData(w,h);
+    let fraction=0,life=0,shade;
+    // Absorb waves approaching the viewport boundary, as if the pond continues off screen.
+    for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+      const edge=Math.min(x,y,w-1-x,h-1-y);
+      drag[y*w+x]=.986-.32*Math.max(0,1-edge/14)**2;
+    }
+    function disturb(x,y,strength,radius){
+      const cx=(.5+(x/width-.5)/zoom)*w-.5,cy=(.5+(y/height-.5)/zoom)*h-.5;
+      const extent=radius*3;
+      for(let j=Math.max(1,Math.ceil(cy-extent));j<=Math.min(h-2,cy+extent);j++){
+        for(let i=Math.max(1,Math.ceil(cx-extent));i<=Math.min(w-2,cx+extent);i++){
+          const q=((i-cx)**2+(j-cy)**2)/(radius*radius);
+          const depression=strength*(1-.30*q)*Math.exp(-.5*q);
+          const k=j*w+i;
+          now[k]-=depression;
+          old[k]-=.58*depression;
+        }
+      }
+      life=4;
+    }
+    function step(){
+      // Nine-point wave stencil keeps diagonal and axial wave speeds close.
+      for(let y=1;y<h-1;y++){
+        const end=(y+1)*w-1;
+        for(let i=y*w+1;i<end;i++){
+          const c=now[i];
+          const sides=now[i-1]+now[i+1]+now[i-w]+now[i+w];
+          const corners=now[i-w-1]+now[i-w+1]+now[i+w-1]+now[i+w+1];
+          old[i]=c+drag[i]*(c-old[i])+.07*(4*sides+corners-20*c);
+        }
+      }
+      const temp=old;old=now;now=temp;
+    }
+    function advance(dt,fallback){
+      if(life<=0)return false;
+      life-=dt;
+      fraction+=dt*90;
+      while(fraction>=1){step();fraction--;}
+      const pixels=map.data,gain=Math.min(1,life*2)*128;
+      for(let y=1;y<h-1;y++)for(let i=y*w+1;i<(y+1)*w-1;i++){
+        const dx=(now[i-1]-now[i+1])*gain,dy=(now[i-w]-now[i+w])*gain;
+        const focus=(now[i-1]+now[i+1]+now[i+w]+now[i-w]-4*now[i])*gain;
+        const k=i*4;
+        if(fallback){
+          const l=focus*.68-(dx+dy)*.61;
+          pixels[k]=l>0?231:0;pixels[k+1]=l>0?255:49;pixels[k+2]=l>0?255:56;pixels[k+3]=Math.abs(l);
+        }else{
+          pixels[k]=128+dx;pixels[k+1]=128+dy;pixels[k+2]=128+focus;pixels[k+3]=255;
+        }
+      }
+      if(fallback){
+        if(!shade){
+          const layer=document.createElement('canvas');layer.width=w;layer.height=h;
+          shade=layer.getContext('2d');
+        }
+        shade.putImageData(map,0,0);
+        const origin=surface(0,0);
+        ctx.drawImage(shade.canvas,origin.x,origin.y,width*zoom,height*zoom);
+      }
+      return true;
+    }
+    return {disturb,advance,map,cell};
+  }
+  function waterDrop(x,y,strength=1){
+    if(reduced.matches)return;
+    waves??=createWaves();
+    waves.disturb(x,y,2.4*strength,2.25);
+  }
+  function skimWater(e,pressed){
+    const x=e.clientX,y=e.clientY,at=e.timeStamp;
+    const prev=lastStroke;
+    lastStroke={x,y,at};
+    if(!prev||at-prev.at>120||reduced.matches)return;
+    const distance=Math.hypot(x-prev.x,y-prev.y);
+    if(!distance)return;
+    waves??=createWaves();
+    // Deposit a continuous trail proportional to distance, independent of input event rate.
+    const length=distance/(waves.cell*zoom),n=Math.min(96,Math.ceil(length/1.5));
+    const force=(pressed?.30:.145)*length/n;
+    for(let i=1;i<=n;i++){
+      waves.disturb(prev.x+(x-prev.x)*i/n,prev.y+(y-prev.y)*i/n,force,1.65);
+    }
+  }
   const opticsCanvas=document.querySelector('#water-optics');
   let optics, triedOptics=false;
   function createOptics(){
@@ -1092,7 +1193,8 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
       uniform sampler2D scene;
       uniform vec2 size;
       uniform float clock;
-      uniform vec4 drops[8];
+      uniform sampler2D waves;
+      uniform float pondZoom;
       uniform vec4 wakes[4];
       void main(){
         float unit=min(size.x,size.y);
@@ -1111,22 +1213,14 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
         vec2 current=p+.023*vec2(sin(g),cos(f));
         float swell=dot(current,vec2(28.,31.))+.76*clock+sin(g*.69);
         normal+=.032*vec2(cos(swell),sin(swell+f*.3));
-        for(int i=0;i<8;i++){
-          vec4 d=drops[i];if(d.w<=0.)continue;
-          vec2 v=(uv-d.xy)*aspect;float dist=length(v);
-          // Short capillary waves trail the front. Separate taps interfere in slope space.
-          float age=d.z;
-          float front=dist-.34*age;
-          float width=.026+.021*age;
-          float tail=front+width*.86;
-          float env=exp(-tail*tail/(2.*width*width)-.94*age)*smoothstep(0.,.05,age)*d.w;
-          float phase=front*(205.-min(0.,front)*510.)+.38*sin(swell);
-          float wave=cos(phase)+.29*cos(phase*1.77+age*2.);
-          vec2 dir=v/max(.001,dist);
-          normal+=dir*wave*env*.83;
-          caustic+=sin(phase-.7)*env*.38;
-          glint+=pow(max(0.,cos(phase)),8.)*env*.22;
-        }
+        // Read the local slope and curvature. The moving surface bends the pond bed and
+        // catches the sky on one side of each crest, with light pooling in the trough.
+        vec2 sampleUV=.5+(uv-.5+.014*normal/aspect)/pondZoom;
+        vec4 field=texture2D(waves,sampleUV);
+        vec3 wave=(field.rgb-field.a*(128./255.))*(255./128.);
+        normal+=.32*wave.xy;
+        caustic=.28*wave.z;
+        glint+=.16*max(0.,dot(light,wave.xy));
         for(int i=0;i<4;i++){
           vec4 w=wakes[i];vec2 v=(uv-w.xy)*aspect;
           vec2 axis=vec2(cos(w.z),sin(w.z));float along=-dot(v,axis);
@@ -1168,13 +1262,17 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const attr=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
-    const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
-    for(const param of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,param,gl.LINEAR);
-    for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE);
+    for(const unit of [gl.TEXTURE1,gl.TEXTURE0]){
+      gl.activeTexture(unit);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+      for(const param of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,param,gl.LINEAR);
+      for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE);
+    }
     const loc=name=>gl.getUniformLocation(program,name);
-    const sizeAt=loc('size'),clockAt=loc('clock'),dropsAt=loc('drops[0]'),wakesAt=loc('wakes[0]');
+    const sizeAt=loc('size'),clockAt=loc('clock'),zoomAt=loc('pondZoom'),wakesAt=loc('wakes[0]');
     gl.uniform1i(loc('scene'),0);
-    const drops=new Float32Array(32),wakes=new Float32Array(16);
+    gl.uniform1i(loc('waves'),1);
+    const wakes=new Float32Array(16),flat=new ImageData(1,1);
+    let previousMap;
     let texW=0,texH=0;
     return ()=>{
       if(gl.isContextLost())return;
@@ -1184,14 +1282,18 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,texW,texH,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
       }
       gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
-      drops.fill(0);
-      ripples.slice(-8).forEach((r,i)=>{
-        const p=surface(r.u,r.v);drops.set([p.x/width,p.y/height,time-r.t,r.strength??1],4*i);
-      });
+      const map=waves?.map||flat;
+      if(map!==previousMap||waves){
+        gl.activeTexture(gl.TEXTURE1);
+        if(map!==previousMap)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,map);
+        else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,map);
+        previousMap=map;
+        gl.activeTexture(gl.TEXTURE0);
+      }
       wakes.fill(0);
       [0,4,9,14].forEach((idx,i)=>{const s=swimmers[idx];const p=surface(s.u,s.v);wakes.set([p.x/width,p.y/height,s.angle,reduced.matches?0:(s.kind==='turtle'?.75:.5)],4*i);});
       gl.uniform2f(sizeAt,width,height);gl.uniform1f(clockAt,reduced.matches?0:time%3600);
-      gl.uniform4fv(dropsAt,drops);gl.uniform4fv(wakesAt,wakes);gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.uniform1f(zoomAt,zoom);gl.uniform4fv(wakesAt,wakes);gl.drawArrays(gl.TRIANGLES,0,3);
       opticsCanvas.hidden=false;
     };
   }
@@ -1200,33 +1302,7 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     if(optics){try{optics();}catch{optics=null;opticsCanvas.hidden=true;}}
   }
   opticsCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();optics=null;opticsCanvas.hidden=true;});
-  opticsCanvas.addEventListener('webglcontextrestored',()=>{triedOptics=false;refresh();});
-  function waterDrop(x,y,strength=1){
-    const u=.5+(x/pool.w-.5)/pool.z, v=.5+(y/pool.h-.5)/pool.z;
-    ripples.push({u,v,t:time-(reduced.matches?.46:.035),strength});
-    if(ripples.length>8)ripples.shift();
-  }
-
-  function splashCrown(r){
-    const age=time-r.t;
-    if(r.strength<.7 || age>.48 || reduced.matches)return;
-    const origin=surface(r.u,r.v);
-    const k=pool.k*pool.z;
-    for(let i=0;i<14;i++){
-      const angle=i*2.4+r.t;
-      const flight=.24+.23*(.5+.5*sin(i*7.3));
-      const t=age/flight;
-      if(t>=1)continue;
-      const spread=(8+flight*19)*t*k;
-      const x=origin.x+cos(angle)*spread;
-      const y=origin.y+sin(angle)*spread*.68;
-      const radius=(.36+flight)*(1-t*.6)*k;
-      dot(x,y,radius,'#0c515644');
-      const lift=4*t*(1-t)*flight*31*k;
-      dot(x,y-lift,radius,'#c6fffcbd');
-      dot(x-radius*.24,y-lift-radius*.3,radius*.48,'#ffffff');
-    }
-  }
+  opticsCanvas.addEventListener('webglcontextrestored',()=>{triedOptics=false;waves=null;refresh();});
   function pond(){
     pool=pondCamera();
     const dt=previousPondTime===null?0:clamp(time-previousPondTime,0,.15);
@@ -1247,18 +1323,7 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
       }
       ctx.restore();
     }
-    ripples=ripples.filter(r=>time-r.t<3.3);
-    for(const r of ripples)splashCrown(r);
-    if(!optics)for(const r of ripples){
-      const p=surface(r.u,r.v), age=time-r.t;
-      for(const delay of [0,.17,.34]){
-        if(age<=delay)continue;
-        ctx.beginPath();ctx.arc(p.x,p.y,(age-delay)*Math.min(width,height)*.24,0,tau);
-        const alpha=Math.max(0,1-age/3.3)*(r.strength??1);
-        ctx.lineWidth=Math.max(1,pool.k*1.2);ctx.strokeStyle='rgba(99,114,115,'+(.13*alpha)+')';ctx.stroke();
-        ctx.lineWidth=Math.max(.7,pool.k*.6);ctx.strokeStyle='rgba(255,255,255,'+(.78*alpha)+')';ctx.stroke();
-      }
-    }
+    if(waves&&(reduced.matches||!waves.advance(dt,!optics)))waves=null;
     if(plantSprites.naturalWidth)floats.forEach(([art,u,v,diameter,angle],i)=>{
       const p=surface(u,v), k=pool.k*pool.z, size=diameter*k;
       const x=p.x+sin(time*.28+i)*k*1.25,y=p.y+cos(time*.30+i)*k;
@@ -1304,7 +1369,7 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
       const offsetV=v+dv<.045||v+dv>.955?-dv:dv;
       aim(s,u+offsetU,v+offsetV);
       s.target.gather=true;
-      s.target.until=time+5.5;
+      s.target.until=time+10;
     }
     document.dispatchEvent(new CustomEvent('pond-swim',{detail:surface(u,v)}));
   }
@@ -1320,7 +1385,6 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     if(hit)highlightAnimal(hit);
     else if(chosen && (chosen.kind==='jelly'||chosen.kind==='star'))aim(chosen,u,v);
     gather(u,v);
-    waterDrop(x,y,hit?.85:1);
     document.dispatchEvent(new CustomEvent('pond-splash',{detail:hit?.78:1}));
   }
 
@@ -1351,12 +1415,13 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
   }
   function refresh(){if(frame)cancelAnimationFrame(frame);frame=0;lastFrame=0;loop(performance.now());}
   function reset(){
-    yaw=goalYaw=night?-.26:.04;tilt=goalTilt=night?.43:1.13;zoom=goalZoom=expanded&&area==='oort'?oortZoom:expanded&&area==='galaxy'?galaxyLimit:1;activePlanet=null;ripples=[];chosen=null;previousPondTime=null;
+    yaw=goalYaw=night?-.26:.04;tilt=goalTilt=night?.43:1.13;zoom=goalZoom=expanded&&area==='oort'?oortZoom:expanded&&area==='galaxy'?galaxyLimit:1;activePlanet=null;waves=lastStroke=null;chosen=null;previousPondTime=null;
     swimmers.forEach((s,i)=>{[s.u,s.v]=starts[i];s.target=null;s.boost=0;});
     document.dispatchEvent(new Event('pond-reset'));
     menu();refresh();
   }
   function resize(){
+    waves=lastStroke=null;
     width=Math.max(1,canvas.clientWidth);height=Math.max(1,canvas.clientHeight);
     const density=Math.min(devicePixelRatio||1,3840/Math.max(width,height),Math.sqrt(3840*2160/(width*height)));
     canvas.width=Math.round(width*density);canvas.height=Math.round(height*density);refresh();
@@ -1400,18 +1465,18 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     const distant=night&&!specialView()&&galacticProgress(goalZoom)>.35;
     const rank=companions[smallHost]?.[0];
     const companionHint=smallHost?smallHost+' · '+(['Named system','Mapped system','Confirmed system','Probable system','Catalogued system'][rank])+' · schematic':'No matching system';
-    const hints={andromeda:'Andromeda Galaxy · M31 · Drag to rotate',companions:companionHint,belt:'Main belt · illustrative orbits',comets:'Comet paths · distances compressed',
+    const hints={andromeda:'Andromeda · ≈1 trillion stars',companions:companionHint,belt:'Main belt · illustrative orbits',comets:'Comet paths · distances compressed',
       moons:host+' · '+satellites[host].length+' moons · illustrative orbits',
       voyagers:'Heliocentric map · rings at 30, 100 and 150 AU',centauri:'Binary orbit enlarged · Proxima separation compressed'};
-    document.querySelector('#scene-hint').textContent=night?(area==='oort'?'Oort Cloud · proposed shell of icy bodies · distances compressed':specialView()?hints[area]:distant?'Milky Way · Drag to orbit':'Drag to orbit · Choose a region or tap an object'):(chosen?.species.aside || 'Tap the water to call the fish, turtle and swimmer');
+    document.querySelector('#scene-hint').textContent=night?(area==='oort'?'Oort Cloud · proposed shell of icy bodies · distances compressed':specialView()?hints[area]:distant?'Milky Way · 100+ billion stars':'Drag to orbit · Choose a region or tap an object'):(chosen?.species.aside || 'Tap the water to call the fish, turtle and swimmer');
     document.querySelector('#zoom-out').disabled=goalZoom<=limitZoom();
-    document.querySelector('#zoom-in').disabled=goalZoom>=1.9;
+    document.querySelector('#zoom-in').disabled=goalZoom>=maximumZoom();
     document.querySelector('#galaxy-view').hidden=!night||!expanded||specialView();
     document.querySelector('#galaxy-view').disabled=night&&goalZoom===galaxyLimit;
     if(distant){activePlanet=null;picked.textContent='';}
   }
   function changeZoom(factor){
-    goalZoom=clamp(goalZoom*factor,limitZoom(),1.9);
+    goalZoom=clamp(goalZoom*factor,limitZoom(),maximumZoom());
     if(night&&!specialView()){
       const region=goalZoom<=galaxyStart?'galaxy':goalZoom<=.65?'oort':'solar';
       if(region!==area){area=region;activePlanet=null;menu();}
@@ -1423,15 +1488,42 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
   document.querySelector('#galaxy-view').onclick=()=>{if(night)go('galaxy');};
   document.querySelector('#zoom-in').onclick=()=>changeZoom(night?1.32:1.15);
   document.querySelector('#zoom-out').onclick=()=>changeZoom(1/(night?1.32:1.15));
+  const touches = new Map();
+  function pinchSpan(){
+    const [a,b] = touches.values();
+    return Math.max(1, Math.hypot(a.x-b.x,a.y-b.y));
+  }
   canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;
+    if(expanded && e.pointerType==='touch'){
+      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(touches.size>1){
+        drag=null;
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+    }
+    if(!night&&pool){
+      waterDrop(e.clientX,e.clientY);
+      lastStroke={x:e.clientX,y:e.clientY,at:e.timeStamp};
+    }
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
   });
+  canvas.addEventListener('pointerleave',()=>{lastStroke=null;});
   let lastSkim=0,skimX=0,skimY=0;
   canvas.addEventListener('pointermove',e=>{
+    if(touches.has(e.pointerId)){
+      const before=touches.size===2 ? pinchSpan() : 0;
+      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(before){
+        changeZoom(pinchSpan()/before);
+        return;
+      }
+    }
     if(!drag&&!night&&pool&&e.pointerType==='mouse'&&!reduced.matches){
+      skimWater(e,false);
       if(e.timeStamp-lastSkim>145 && Math.hypot(e.clientX-skimX,e.clientY-skimY)>15){
-        waterDrop(e.clientX,e.clientY,.26);document.dispatchEvent(new Event('pond-skim'));
+        document.dispatchEvent(new Event('pond-skim'));
         lastSkim=e.timeStamp;skimX=e.clientX;skimY=e.clientY;
       }
       return;
@@ -1440,14 +1532,17 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>4)drag.moved=true;
     if(night){goalYaw+=dx*.007;goalTilt=clamp(goalTilt+dy*.006,.09,1.46);if(reduced.matches){yaw=goalYaw;tilt=goalTilt;draw();}}
+    if(!night&&pool&&drag.moved)skimWater(e,true);
     if(!night&&pool&&drag.moved&&e.timeStamp-(drag.splashAt??-1000)>105){
       const step=Math.hypot(e.clientX-(drag.splashX??drag.startX),e.clientY-(drag.splashY??drag.startY));
-      if(step>=12){waterDrop(e.clientX,e.clientY,.53);document.dispatchEvent(new CustomEvent('pond-splash',{detail:.36}));
+      if(step>=12){document.dispatchEvent(new CustomEvent('pond-splash',{detail:.36}));
         drag.splashAt=e.timeStamp;drag.splashX=e.clientX;drag.splashY=e.clientY;if(reduced.matches)draw();}
     }
     drag.x=e.clientX;drag.y=e.clientY;
   });
   canvas.addEventListener('pointerup',e=>{
+    lastStroke=null;
+    touches.delete(e.pointerId);
     if(!drag||drag.id!==e.pointerId)return;
     const click=!drag.moved;drag=null;
     if(!click)return;
@@ -1462,7 +1557,11 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     }
     draw();
   });
-  canvas.addEventListener('pointercancel',()=>{drag=null;});
+  canvas.addEventListener('pointercancel',e=>{
+    lastStroke=null;
+    touches.delete(e.pointerId);
+    drag=null;
+  });
   canvas.addEventListener('wheel',e=>{
     if(expanded){e.preventDefault();changeZoom(Math.exp(-e.deltaY*.001));}
   },{passive:false});
@@ -1497,7 +1596,7 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
   const layer=document.querySelector('#wanderers');
   const page=document.querySelector('.page');
   const [headerRule,footerRule]=page.querySelectorAll('.rule');
-  const portrait=page.querySelector('.portrait') || page.querySelector('.chapter-title');
+  const mainLandmark=()=>page.querySelector('.portrait, .chapter-title');
   const walker=layer.querySelector('#walker'), rabbit=layer.querySelector('#rabbit');
   const sprite=layer.querySelector('#walker-frame');
   const poses={"idle": [0, 1, 2], "walk": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], "sit": [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], "jump": [37, 38, 39, 40], "climb": [41, 42, 43, 44, 45, 46, 47, 48]};
@@ -1516,8 +1615,7 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     const box=page.getBoundingClientRect();
     pageBox=box;
     const top=headerRule.getBoundingClientRect(),bottom=footerRule.getBoundingClientRect();
-    const visibleTitle=page.querySelector('.chapter:not([hidden]) .chapter-title');
-    const portraitBottom=(visibleTitle||portrait).getBoundingClientRect().bottom-box.top;
+    const portraitBottom=mainLandmark().getBoundingClientRect().bottom-box.top;
     left=top.left-box.left+5;right=top.right-box.left-5;
     const headerY=top.top-box.top, footerY=bottom.top-box.top;
     const shore=box.left>76 ? left-Math.min(70,box.left*.5) : mix(left,right,.70);
@@ -1664,7 +1762,7 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
     const clock=page.inert?atSea:time;
     const startX=cap(actorX,10,innerWidth-10);
     const startY=cap(actorY+16,18,innerHeight-6);
-    const duration=cap(Math.hypot(x-startX,y-startY)/Math.max(innerWidth,innerHeight)*4,.65,3.5);
+    const duration=cap(Math.hypot(x-startX,y-startY)/Math.max(innerWidth,innerHeight)*8,1.3,7);
     swim={x,y,startX,startY,duration,start:clock};
     drawFriends();
   });
@@ -1780,10 +1878,122 @@ for (const button of document.querySelectorAll('.bio-toggle')) {
   }
   window.addEventListener('scroll',()=>{align();drawFriends();},{passive:true});
   const layout=new ResizeObserver(measure);
-  for(const item of [page,portrait,headerRule,footerRule,page.querySelector('header')])layout.observe(item);
+  function watchLayout(){
+    layout.disconnect();
+    for(const item of [page,mainLandmark(),headerRule,footerRule,page.querySelector('header')])layout.observe(item);
+    measure();
+  }
+  document.addEventListener('site-navigation',watchLayout);
+  watchLayout();
   new MutationObserver(resume).observe(page,{attributes:true,attributeFilter:['inert']});
   new MutationObserver(resume).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   still.addEventListener('change',resume);document.addEventListener('visibilitychange',resume);
   if(document.fonts)document.fonts.ready.then(measure);
-  measure();resume();
+  resume();
+})();
+
+// Keep the audio elements and the scene mounted across internal navigation.
+(() => {
+  const page = document.querySelector('.page');
+  const site = new URL('../', document.currentScript.src);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const pages = new Map();
+  const description = document.querySelector('meta[name="description"]');
+  let current = document.querySelector('main');
+  let revision = 0;
+  let transition;
+
+  function route(url) {
+    const destination = new URL(url);
+    if (['#thoughts','#minis','#home'].includes(destination.hash)) {
+      const name = destination.hash.slice(1);
+      return new URL(name === 'home' ? 'index.html' : name + '/index.html', site);
+    }
+    if (destination.pathname.endsWith('/')) destination.pathname += 'index.html';
+    return destination;
+  }
+
+  function prepare(doc, url) {
+    const main = doc.querySelector('main');
+    if (!main) throw new Error('Missing page content');
+    // Resolve paths before pushState changes the document's base URL.
+    for (const node of main.querySelectorAll('a[href], img[src]')) {
+      const attr = node.tagName === 'IMG' ? 'src' : 'href';
+      node.setAttribute(attr, new URL(node.getAttribute(attr), url).href);
+    }
+    const entry = {main, title:doc.title, description:doc.querySelector('meta[name="description"]')?.content};
+    pages.set(url.pathname, entry);
+    return entry;
+  }
+
+  async function load(url) {
+    if (pages.has(url.pathname)) return pages.get(url.pathname);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Page unavailable');
+    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    return prepare(doc, url);
+  }
+
+  async function navigate(url, push) {
+    const id = ++revision;
+    transition?.cancel();
+    let next;
+    try {
+      next = await load(url);
+    } catch {
+      if (id === revision) location.assign(url);
+      return;
+    }
+    if (id !== revision) return;
+    if (current === next.main) {
+      window.scrollTo({top:0, behavior:motion.matches?'instant':'smooth'});
+      return;
+    }
+    if (!motion.matches && page.animate) {
+      transition = page.animate([{opacity:1},{opacity:0}], {duration:145, fill:'forwards'});
+      await transition.finished.catch(()=>{});
+      if (id !== revision) return;
+      transition.cancel();
+    }
+    if (push) history.pushState(null, '', url);
+    current.replaceWith(next.main);
+    current = next.main;
+    document.title = next.title;
+    description.content = next.description || next.title;
+    if (current.matches('.home-content') && !next.ready) {
+      initHome();
+      next.ready = true;
+    }
+    window.scrollTo(0,0);
+    (current.querySelector('#chapter-heading') || page.querySelector('h1')).focus({preventScroll:true});
+    document.dispatchEvent(new Event('site-navigation'));
+    if (!motion.matches && page.animate) {
+      transition = page.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
+        {duration:300,easing:'cubic-bezier(.2,.7,.3,1)'});
+    }
+  }
+
+  const initial = route(location.href.split('#')[0]);
+  const first = prepare(document,initial);
+  if (current.matches('.home-content')) {
+    initHome();
+    first.ready = true;
+  }
+  if (location.protocol === 'file:') return;
+  for (const node of document.querySelectorAll('[data-source]')) {
+    node.dataset.source = new URL(node.dataset.source, document.baseURI).href;
+  }
+  page.querySelector('h1 a').href = site.href;
+  history.scrollRestoration = 'manual';
+  document.addEventListener('click',event=>{
+    const link = event.target.closest('h1 a, .page-links a, .thought-entry a');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
+    const url = route(link.href);
+    if (url.origin !== location.origin) return;
+    event.preventDefault();
+    navigate(url, true);
+  });
+  window.addEventListener('popstate',()=>navigate(route(location.href),false));
+  if (location.hash) navigate(route(location.href),false);
 })();

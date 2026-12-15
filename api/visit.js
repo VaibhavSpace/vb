@@ -1,11 +1,13 @@
 const { createHash } = require('node:crypto');
 const { setTimeout: delay } = require('node:timers/promises');
+const firstVisit = 8489;
 const counterPath = 'vaibhavspace/visits-v1.json';
 
 function blobCredentials() {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (token) return { token };
-  if (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN) return { storeId: process.env.BLOB_STORE_ID };
+  // Let the SDK prefer Vercel's rotating identity over a static token.
+  if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) return {};
+  const stores = Object.keys(process.env).filter(key => key.endsWith('_BLOB_STORE_ID'));
+  if (stores.length === 1) return { storeId: process.env[stores[0]] };
   // Vercel also allows a custom prefix when connecting a store.
   const keys = Object.keys(process.env).filter(key =>
     key.endsWith('_READ_WRITE_TOKEN') && process.env[key]?.startsWith('vercel_blob_rw_')
@@ -57,16 +59,20 @@ async function recordBlobVisit(credentials, session, country) {
     }
     const now = Date.now();
     const saved = state.sessions[key];
-    if (saved && saved[0] > now) return { count: state.count, lastCountry: saved[1] };
+    const repeat = saved && saved[0] > now;
+    if (repeat && state.count >= firstVisit) return { count: state.count, lastCountry: saved[1] };
 
     // Only keep one day of opaque retry keys. Never store IP addresses, cities or raw session IDs.
     for (const [id, record] of Object.entries(state.sessions)) {
       if (record[0] <= now) delete state.sessions[id];
     }
-    const lastCountry = state.country || country || null;
-    state.sessions[key] = [now + 86400000, lastCountry];
-    state.count++;
-    if (country) state.country = country;
+    const lastCountry = (repeat && saved[1]) || state.country || country || null;
+    if (!repeat) {
+      state.sessions[key] = [now + 86400000, lastCountry];
+      state.count++;
+      if (country) state.country = country;
+    }
+    state.count = Math.max(firstVisit, state.count);
     const body = JSON.stringify(state);
     const write = { ...options, addRandomSuffix: false, contentType: 'application/json', cacheControlMaxAge: 60 };
     try {
@@ -94,6 +100,11 @@ async function recordBlobVisit(credentials, session, country) {
 // Keep the count and previously observed country consistent across concurrent visits.
 const recordVisit = `
   local previous = redis.call('GET', KEYS[3]) or ''
+  local floor = tonumber(ARGV[2])
+  local existing = tonumber(redis.call('GET', KEYS[2]) or '0')
+  if existing < floor then
+    redis.call('SET', KEYS[2], redis.call('EXISTS', KEYS[1]) == 1 and floor or floor - 1)
+  end
   if redis.call('SET', KEYS[1], previous, 'EX', 86400, 'NX') then
     local total = redis.call('INCR', KEYS[2])
     if ARGV[1] ~= '' then redis.call('SET', KEYS[3], ARGV[1]) end
@@ -148,7 +159,7 @@ module.exports = async function visit(req, res) {
     const response = await fetch(config.url, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + config.token, 'Content-Type': 'application/json' },
-      body: JSON.stringify(['EVAL', recordVisit, 3, 'vb:visit:' + session, 'vb:total', 'vb:country', country]),
+      body: JSON.stringify(['EVAL', recordVisit, 3, 'vb:visit:' + session, 'vb:total', 'vb:country', country, firstVisit]),
       signal: AbortSignal.timeout(5000)
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
