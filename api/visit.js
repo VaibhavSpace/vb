@@ -1,3 +1,96 @@
+const { createHash } = require('node:crypto');
+const { setTimeout: delay } = require('node:timers/promises');
+const counterPath = 'vaibhavspace/visits-v1.json';
+
+function blobCredentials() {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (token) return { token };
+  if (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN) return { storeId: process.env.BLOB_STORE_ID };
+  // Vercel also allows a custom prefix when connecting a store.
+  const keys = Object.keys(process.env).filter(key =>
+    key.endsWith('_READ_WRITE_TOKEN') && process.env[key]?.startsWith('vercel_blob_rw_')
+  );
+  if (keys.length === 1) return { token: process.env[keys[0]] };
+  return null;
+}
+
+async function readCounter(blob, credentials) {
+  let meta;
+  try {
+    meta = await blob.head(counterPath, credentials);
+  } catch (error) {
+    if (error instanceof blob.BlobNotFoundError) return null;
+    throw error;
+  }
+  if (!meta.etag) throw new Error('Missing counter version');
+  const url = new URL(meta.url);
+  if (url.hostname.includes('.private.')) {
+    const result = await blob.get(counterPath, { ...credentials, access: 'private', useCache: false });
+    if (!result?.stream || !result.blob.etag) throw new Error('Missing private counter');
+    return { access: 'private', etag: result.blob.etag, state: await new Response(result.stream).json() };
+  }
+  // Public Blob reads use the CDN. Read the specific revision and verify it before updating.
+  url.searchParams.set('v', meta.etag);
+  const response = await fetch(url, { cache: 'no-store', signal: credentials.abortSignal });
+  if (!response.ok) throw new Error('Public counter read failed');
+  const etag = response.headers.get('etag')?.replace(/^W\//, '');
+  if (etag !== meta.etag && etag !== '"' + meta.etag + '"') throw new blob.BlobPreconditionFailedError();
+  return { access: 'public', etag: meta.etag, state: await response.json() };
+}
+
+async function recordBlobVisit(credentials, session, country) {
+  const blob = require('@vercel/blob');
+  const key = createHash('sha256').update(session).digest('hex').slice(0, 32);
+  const options = { ...credentials, abortSignal: AbortSignal.timeout(8000) };
+  for (let attempt = 0; attempt < 6; attempt++) {
+    if (attempt) await delay(30 * 2 ** attempt * (.5 + Math.random()));
+    let current;
+    try {
+      current = await readCounter(blob, options);
+    } catch (error) {
+      if (error instanceof blob.BlobPreconditionFailedError && attempt < 5) continue;
+      throw error;
+    }
+    const state = current ? current.state : { count: 0, country: '', sessions: {} };
+    if (!Number.isSafeInteger(state.count) || state.count < 0 || !state.sessions) {
+      throw new Error('Invalid visitor counter');
+    }
+    const now = Date.now();
+    const saved = state.sessions[key];
+    if (saved && saved[0] > now) return { count: state.count, lastCountry: saved[1] };
+
+    // Only keep one day of opaque retry keys. Never store IP addresses, cities or raw session IDs.
+    for (const [id, record] of Object.entries(state.sessions)) {
+      if (record[0] <= now) delete state.sessions[id];
+    }
+    const lastCountry = state.country || country || null;
+    state.sessions[key] = [now + 86400000, lastCountry];
+    state.count++;
+    if (country) state.country = country;
+    const body = JSON.stringify(state);
+    const write = { ...options, addRandomSuffix: false, contentType: 'application/json', cacheControlMaxAge: 60 };
+    try {
+      if (current) {
+        await blob.put(counterPath, body, {
+          ...write, access: current.access, allowOverwrite: true, ifMatch: current.etag
+        });
+      } else {
+        // A new store has no metadata to infer its access mode. Both attempts are create-only.
+        try {
+          await blob.put(counterPath, body, { ...write, access: 'private', allowOverwrite: false });
+        } catch {
+          await blob.put(counterPath, body, { ...write, access: 'public', allowOverwrite: false });
+        }
+      }
+      return { count: state.count, lastCountry };
+    } catch (error) {
+      // If another visitor created the file or won the conditional write, reread before retrying.
+      if (current && !(error instanceof blob.BlobPreconditionFailedError)) throw error;
+      if (attempt === 5) throw error;
+    }
+  }
+}
+
 // Keep the count and previously observed country consistent across concurrent visits.
 const recordVisit = `
   local previous = redis.call('GET', KEYS[3]) or ''
@@ -32,13 +125,23 @@ module.exports = async function visit(req, res) {
   const code = req.headers['x-vercel-ip-country'];
   const country = /^[A-Z]{2}$/.test(code) ? code : '';
   const stats = { country, city: plainLocation(req.headers['x-vercel-ip-city']), count: null, lastCountry: null };
+  const credentials = blobCredentials();
+  if (credentials) {
+    try {
+      const result = await recordBlobVisit(credentials, session, country);
+      return res.status(200).json({ ...stats, status: 'ok', ...result });
+    } catch (error) {
+      console.warn('visit: Blob update failed', error.name);
+      return res.status(503).json({ ...stats, status: 'storage_unavailable' });
+    }
+  }
   // Use a matched URL and write-token pair. Never expose credentials to the browser.
   const config = ['UPSTASH_REDIS_REST', 'KV_REST_API'].map(prefix => ({
     url: process.env[prefix + '_URL'],
     token: process.env[prefix + '_TOKEN']
   })).find(pair => pair.url && pair.token);
   if (!config) {
-    console.warn('visit: Redis REST URL and write token are missing. Check production environment variables.');
+    console.warn('visit: Missing Blob connection or Redis credentials. Check production environment variables.');
     return res.status(503).json({ ...stats, status: 'storage_unconfigured' });
   }
   try {
@@ -54,7 +157,7 @@ module.exports = async function visit(req, res) {
     if (!Number.isSafeInteger(count) || count < 1 || typeof result[1] !== 'string') {
       throw new Error('Invalid Redis command result');
     }
-    return res.status(200).json({ ...stats, status:'ok', count, lastCountry:result[1] || null });
+    return res.status(200).json({ ...stats, status:'ok', count, lastCountry:result[1] || country || null });
   } catch (error) {
     console.warn('visit: Redis write failed:', error.message);
     return res.status(503).json({ ...stats, status: 'storage_unavailable' });
