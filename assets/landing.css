@@ -222,6 +222,21 @@ footer{margin-top:12px}
 .page-links a[aria-current]{font-style:italic}
 #country{font:1rem/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;letter-spacing:0}
 .stats{align-items:center;gap:.65em}
+.visits{display:inline-flex;align-items:center;gap:.48em}
+.visits svg{width:1.4em;height:1.4em;stroke:currentColor;stroke-width:1.65;fill:none}
+
+/* Crossfade the glass column while the background continues to animate. */
+@media (prefers-reduced-motion:no-preference){
+  :root{view-transition-name:none}
+  ::view-transition{pointer-events:none}
+  .page{view-transition-name:site-page}
+  ::view-transition-group(site-page){animation-duration:.48s;animation-timing-function:cubic-bezier(.22,.68,.22,1)}
+  ::view-transition-old(site-page),::view-transition-new(site-page){height:auto;mix-blend-mode:plus-lighter}
+  ::view-transition-old(site-page){animation:leave-page .4s ease-in-out both}
+  ::view-transition-new(site-page){animation:enter-page .4s ease-in-out both}
+  @keyframes leave-page{to{opacity:0;transform:translateY(-7px)}}
+  @keyframes enter-page{from{opacity:0;transform:translateY(7px)}}
+}
 @media(max-width:360px){.page-links{gap:.75rem}}
 .bio .bio-title{margin:0;color:inherit;font:400 1.02rem/1.32 InstrumentSerif,Georgia,serif;letter-spacing:.004em;text-align:left;text-align-last:left}
 .bio-title strong{font-weight:inherit}
