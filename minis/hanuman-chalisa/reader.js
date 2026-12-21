@@ -32,16 +32,36 @@
     fade = setTimeout(() => $('message').classList.remove('active'), 2200);
   }
   const source = art => '' + art + '.webp';
+  // Reuse the same image node for download, decode and display so an uncached
+  // second request can never leave an empty frame in the middle of a turn.
+  const paintings = new Map([['prayer', document.querySelector('.painting.shown')]]);
+  function prepareArt(art) {
+    if (!paintings.has(art)) {
+      const image = new Image();
+      image.classList.add('painting');
+      image.alt = '';
+      image.decoding = 'async';
+      image.src = source(art);
+      paintings.set(art, image);
+      $('paintings').appendChild(image);
+    }
+    return paintings.get(art);
+  }
   async function showArt(art) {
     const ticket = ++imageTicket;
     if (art === activeArt) return;
-    const image = new Image();
-    image.src = source(art);
-    try { await image.decode(); } catch { return; }
+    const next = prepareArt(art);
+    try {
+      await next.decode();
+    } catch {
+      if (paintings.get(art) === next && next !== paintings.get(activeArt)) {
+        paintings.delete(art);
+        next.remove();
+      }
+      return;
+    }
     if (ticket !== imageTicket) return;
-    const old = document.querySelector('.painting.shown');
-    const next = document.querySelector('.painting:not(.shown)');
-    next.src = image.src;
+    const old = paintings.get(activeArt);
     document.body.dataset.art = activeArt = art;
     next.classList.add('shown');
     old.classList.remove('shown');
@@ -111,9 +131,8 @@
     showSave();
     if (open) translate();
     if (index === last && auto) setAuto(false);
-    if (!navigator.connection?.saveData && index < last) {
-      const preload = new Image();
-      preload.src = source(chalisa[index + 1].art);
+    if (!navigator.connection?.saveData) {
+      for (const item of chalisa.slice(index + 1, index + 3)) prepareArt(item.art);
     }
   }
   function go(to, animate = true) {
