@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/thoughts", "destination": "/thoughts/", "permanent": true },
+    { "source": "/minis", "destination": "/minis/", "permanent": true },
+    { "source": "/minis/hanuman-chalisa", "destination": "/minis/hanuman-chalisa/", "permanent": true }
+  ]
+}
