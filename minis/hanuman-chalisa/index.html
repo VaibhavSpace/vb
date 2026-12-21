@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071526">
+<title>Hanuman Chalisa with Meaning | Vaibhav Bodana</title>
+<meta name="description" content="An illustrated Hanuman Chalisa. Read all 40 chaupais and three dohas in Devanagari, with Roman pronunciation, Hindi and English meanings, and reflections from Eshan Mahesh’s conversations.">
+<meta property="og:title" content="Hanuman Chalisa with Meaning">
+<meta property="og:description" content="Read the illustrated Chalisa at your own pace, with optional Hindi and English meanings.">
+<meta property="og:image" content="https://vaibhavbodana.com/minis/hanuman-chalisa/prayer.webp">
+<link rel="icon" href="lotus.svg" type="image/svg+xml">
+<link rel="preload" href="prayer.webp" as="image">
+<link rel="preload" href="NotoSerifDevanagari-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="reader.css">
+<script defer src="verses.js"></script>
+<script defer src="music.js"></script>
+<script defer src="reader.js"></script>
+<script defer src="garden.js"></script>
+</head>
+<body data-art="prayer">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 3.5 2 4v15c3-.6 7-.1 10 2 3-2.1 7-2.6 10-2V4c-3-.5-7 0-10 2v15"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1" stroke-width="1.8"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v17l-6-4-6 4Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.8"/></symbol>
+</svg>
+
+<div id="scenery" aria-hidden="true">
+  <div id="paintings"><img class="painting shown" src="prayer.webp" fetchpriority="high" alt=""><img class="painting" alt=""></div>
+  <canvas id="garden"></canvas>
+  <div id="shade"></div>
+</div>
+<div id="reader">
+  <header>
+    <div class="identity">
+      <img src="lotus.svg" alt="" width="54" height="51">
+      <h1>Hanuman Chalisa <span>with meaning</span></h1>
+    </div>
+    <div class="tools">
+      <button id="music" class="glass" aria-pressed="false" aria-label="Play background music" title="Play background music">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>Music</span>
+      </button>
+      <button id="type" class="round glass" aria-label="Reading settings" aria-haspopup="dialog" title="Reading settings">Aa</button>
+      <button id="full" class="round glass" aria-label="Full screen" title="Full screen"><svg><use href="#i-expand"/></svg></button>
+    </div>
+  </header>
+  <main id="page">
+    <article id="leaf" aria-labelledby="heading">
+      <div aria-live="polite" aria-atomic="true">
+        <h2 class="kicker" id="heading">Opening Doha 01</h2>
+        <div class="dev" lang="awa" id="script">
+          <span>श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि।</span>
+          <span>बरनऊँ रघुबर बिमल जसु, जो दायकु फल चारि॥</span>
+        </div>
+        <div class="roman" id="roman" lang="awa-Latn"></div>
+      </div>
+      <div class="extras">
+        <button id="meaning" aria-expanded="false" aria-controls="notes"><svg><use href="#i-book"/></svg><span>Show meaning</span><svg><use href="#i-down"/></svg></button>
+        <div id="languages" class="options" aria-label="Meaning language" role="group" hidden>
+          <button data-meaning="en">English</button><button data-meaning="hi" lang="hi">हिन्दी</button>
+        </div>
+      </div>
+      <section id="notes" aria-label="Line meanings" hidden>
+        <ol id="translation"></ol>
+        <div class="credit" id="credit"></div>
+        <p id="reflection"></p>
+      </section>
+      <noscript>Please enable JavaScript to turn the pages and read the meanings.</noscript>
+    </article>
+  </main>
+  <footer>
+    <div id="track">
+      <div id="progress"><div id="fill"></div><div id="ticks"></div><div id="jewel"></div></div>
+      <input id="seek" type="range" aria-label="Go to page" min="1" max="43" value="1">
+    </div>
+    <div class="bottom">
+      <button id="browse" class="foot-action" aria-haspopup="dialog" aria-label="All verses"><svg><use href="#i-list"/></svg><span>All verses</span></button>
+      <nav aria-label="Page navigation">
+        <button id="previous" class="round" title="Previous verse" aria-label="Previous verse" disabled><svg><use href="#i-left"/></svg></button>
+        <output id="count" aria-live="off"><span>01</span><b>/</b>43</output>
+        <button id="next" class="round" title="Next verse" aria-label="Next verse"><svg><use href="#i-right"/></svg></button>
+      </nav>
+      <div class="right">
+        <button id="auto" aria-label="Auto-turn pages" title="Auto-turn pages" class="foot-action" aria-pressed="false"><svg><use href="#i-play"/></svg><span>Auto-play</span></button>
+        <span class="divider"></span>
+        <button id="save" title="Bookmark verse" aria-label="Bookmark verse" aria-pressed="false"><svg><use href="#i-bookmark"/></svg></button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<dialog id="contents" aria-labelledby="browseTitle">
+  <div class="panel-top"><h2 id="browseTitle">All verses</h2><button class="close round" aria-label="Close verses"><svg><use href="#i-close"/></svg></button></div>
+  <div class="find"><svg><use href="#i-search"/></svg><input type="search" id="query" autocomplete="off" aria-label="Search verses" placeholder="Search in Hindi or English"></div>
+  <div id="filter" class="options"><button aria-pressed="true">All 43</button><button aria-pressed="false">Bookmarks</button></div>
+  <div id="list"></div>
+  <a class="back" href="../index.html"><svg><use href="#i-left"/></svg>Back to Minis</a>
+</dialog>
+<dialog id="preferences" aria-labelledby="prefsTitle">
+  <div class="panel-top"><h2 id="prefsTitle">Reading settings</h2><button class="close round" aria-label="Close settings"><svg><use href="#i-close"/></svg></button></div>
+  <div class="row">Verse text<div id="writing" class="options"><button data-script="both">Both</button><button data-script="dev" lang="hi">देवनागरी</button><button data-script="roman">Roman</button></div></div>
+  <div class="row">Text size<div class="options" id="sizes"><button data-size="0.9" aria-label="Smaller">A</button><button data-size="1" aria-label="Standard">A</button><button data-size="1.18" aria-label="Larger">A</button></div></div>
+  <div class="row">Meaning<div class="options"><button data-meaning="en">English</button><button data-meaning="hi" lang="hi">हिन्दी</button></div></div>
+  <div class="row">Turn pages every<select id="speed" aria-label="Auto-play interval"><option value="8">8 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
+  <div class="row"><label for="volume">Music volume</label><input type="range" id="volume" min="0" max="100" value="45"></div>
+  <div class="row"><label for="motion">3D motion</label><input type="checkbox" id="motion"></div>
+  <details><summary>About this reading</summary>
+    <p>Goswami Tulsidas’s Awadhi hymn opens with two dohas, moves through forty chaupais and ends with a final doha. The Roman text is a pronunciation guide. Spellings and recitation traditions vary.</p>
+    <p>Each line has a short meaning. Notes credited to Eshan Mahesh paraphrase two podcast conversations. The other reflections draw directly on the verse. The hymn expresses devotional beliefs.</p>
+    <p>Use the arrow keys or swipe to turn pages. Tap a line to highlight its meaning, or press M to read both. Bookmarks and settings stay in this browser.</p>
+    <p>Illustrations created with AI. Original instrumental music. A Mini by Vaibhav Bodana.</p>
+  </details>
+</dialog>
+<div id="message" role="status"></div>
+</body>
+</html>
