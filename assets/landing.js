@@ -2219,9 +2219,10 @@ loadVisits().catch(()=>{});
     const destination = new URL(url);
     if (['#thoughts','#minis','#home'].includes(destination.hash)) {
       const name = destination.hash.slice(1);
-      return new URL(name === 'home' ? 'index.html' : name + '/index.html', site);
+      return new URL(name === 'home' ? './' : name + '/', site);
     }
-    if (destination.pathname.endsWith('/')) destination.pathname += 'index.html';
+    // Use the same directory URLs for links, page caching and browser history.
+    destination.pathname = destination.pathname.replace(/\/index\.html$/, '/');
     return destination;
   }
 
