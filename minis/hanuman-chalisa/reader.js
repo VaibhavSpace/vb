@@ -109,7 +109,14 @@
     const item = chalisa[index], lang = state.lang === 'hi' ? 1 : 0;
     $('notes').lang = state.lang;
     putLines($('translation'), item.lines[2 + lang], 'li');
-    $('credit').textContent = item.source === '-' ? 'Reflection' : 'From the podcast · Eshan Mahesh';
+    const part = item.source[0];
+    $('credit').textContent = item.source === '-'
+      ? (lang ? 'भावार्थ' : 'Reflection')
+      : (lang ? 'ईशान महेश की व्याख्या से · भाग ' + (part === '1' ? '१' : '२')
+              : 'Adapted from Eshan Mahesh · Part ' + part);
+    $('topic').textContent = item.topics[lang];
+    $('example-label').textContent = lang ? 'रोज़मर्रा का एक उदाहरण' : 'An everyday example';
+    $('example').textContent = item.examples[lang];
     $('reflection').textContent = item.notes[lang];
     focusLine(selectedLine);
   }
@@ -242,7 +249,7 @@
     chalisa.forEach((verse,i) => {
       const saved = state.saved.includes(i);
       if (bookmarked && !saved) return;
-      const terms = [label(i), ...verse.lines.flat(), ...verse.notes];
+      const terms = [label(i), ...verse.lines.flat(), ...verse.topics, ...verse.notes, ...verse.examples];
       if (q && !terms.some(x => normalize(x).includes(q))) return;
       const row = document.createElement('button');
       row.innerHTML = '<small>' + pad(i+1) + '</small><span><small>' + label(i) + '</small><em lang="awa"></em><b></b></span>' +

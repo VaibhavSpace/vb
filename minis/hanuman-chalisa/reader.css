@@ -106,7 +106,16 @@ body.expanded #shade{background:linear-gradient(0deg,#030c19,transparent 23%,tra
 #translation li::before{content:"0" counter(line);position:absolute;left:0;top:.38em;color:var(--gold);font:600 11px var(--sans);letter-spacing:.12em}
 .credit{letter-spacing:.17em;font-size:10px;margin:21px 0 7px;gap:10px}
 .credit:before{content:"";width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}
-#reflection{color:#e6ddce}
+#topic{font:600 1.6em/1.15 var(--serif);margin:.3em 0 .45em}
+#reflection{color:#eee5d6;white-space:pre-line}
+.example{margin:1.4em 0 .5em;padding-left:1em;border-left:2px solid var(--line)}
+#example-label{color:var(--gold);font:600 .72em/1.5 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin:0 0 .55em}
+#notes[lang=hi] #topic{font:400 1.3em/1.55 var(--dev)}
+#notes[lang=hi] :is(.credit,#example-label){font:400 .9em/1.6 var(--dev);letter-spacing:normal}
+@media (min-height:540px){
+ body.expanded footer{position:sticky;bottom:0;z-index:2}
+ body.expanded footer::before{content:"";position:absolute;inset:-25px calc(-1 * var(--edge)) 0;z-index:-1;pointer-events:none;background:linear-gradient(transparent,#051221f5 33%,var(--ink))}
+}
 dialog{border:1px solid #cfb79144;box-shadow:0 20px 120px #0008;border-radius:22px;padding:28px;background:linear-gradient(155deg,#122943,#061221 65%);color:var(--cream);width:min(92%,460px);max-height:88vh;max-height:88dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#020a16a8;backdrop-filter:blur(8px)}
 dialog[open]{animation:reveal .28s ease-out}
