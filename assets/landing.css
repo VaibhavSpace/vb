@@ -16,7 +16,7 @@ body{position:relative;isolation:isolate;display:flex;flex-direction:column;min-
   backdrop-filter:blur(9px) saturate(1.2) brightness(1.12);
   box-shadow:inset 1px 1px 1px #ffffffdb,inset -1px -1px 1px #17576369,inset 2px 3px 8px #efffff52,inset -3px -4px 9px #78bbca35,0 8px 28px #103f4d27;
 }
-[data-theme=light] .page::before,.profile-icon::before{
+[data-theme=light] .page::before{
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(143deg,#ffffffdb 1%,#ffffff24 25%,#78b4be55 51%,#ffffff0a 69%,#ffffffb3);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
@@ -106,24 +106,21 @@ footer{margin-top:12px}
 
 }
 
-#theme,.profile-icon{display:inline-grid;place-items:center;position:relative;color:var(--ink);border-radius:50%;width:36px;height:36px;flex:none}
+#theme{display:inline-grid;place-items:center;position:relative;color:var(--ink);border-radius:50%;width:36px;height:36px;flex:none}
 #theme svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-#theme:hover,.profile-icon:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#theme:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 #theme .moon,[data-theme="light"] #theme .sun{display:none}
 [data-theme="light"] #theme .moon{display:block}
-.social-icons{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
 .shop,.connect{align-items:start}
-.shop .label,.connect .label{height:36px}
-@media(pointer:coarse){#theme,.profile-icon{min-height:44px;min-width:44px}}
-@media(pointer:coarse){.shop .label,.connect .label{height:44px}}
+.shop .label{height:min(52px,13vw)}.connect .label{height:31px}
+@media(pointer:coarse){#theme{min-height:44px;min-width:44px}}
+
 #wanderers{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:hidden;pointer-events:none;user-select:none;color:#e5e9ef;--sprite-fill:#202533}
 [data-theme=light] #wanderers{color:#42474c;--sprite-fill:#f7f8ef}
 #wanderers .wing{fill:var(--sprite-fill);stroke:currentColor;stroke-width:1;stroke-linejoin:round}
 .page>header{padding-bottom:23px}
 .stats{margin-bottom:22px}
 :root[data-theme=dark] #walker{filter:invert(1) brightness(1.3)}
-.social-icons{gap:5px}
-.profile-icon{isolation:isolate}
 #wanderers{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 #traveler #telescope,#traveler #kayak-deck,#traveler #kayak-bow,#traveler #kayak-water{display:none}
 #traveler[data-activity=telescope] #telescope,#traveler[data-activity=kayak] :is(#kayak-water,#kayak-deck,#kayak-bow){display:inline}
@@ -163,15 +160,71 @@ footer{margin-top:12px}
 .portrait-choices button[aria-pressed=true]::after{width:11px;background:#fff}
 .connect-invite{font:400 .8125rem/1.6 PlaywriteGBJ,cursive;text-align:left;margin:5px 0 7px}
 .copyright{margin:6px 0 0;text-align:center;text-align-last:center;font:700 .65rem/1.55 Carbon,monospace;letter-spacing:.06em;opacity:.84}
-.profile-icon,.profile-icon:hover,.profile-icon:focus-visible,[data-theme=light] .profile-icon{
-  background:linear-gradient(148deg,var(--glass-top),var(--glass-mid) 52%,var(--glass-bottom));
-  -webkit-backdrop-filter:blur(18px) saturate(1.33);backdrop-filter:blur(18px) saturate(1.33);
-  box-shadow:inset .6px 1px 1px var(--glass-rim),inset -1px -1.5px 2px var(--glass-shadow),inset 0 0 9px #d6f2ff15,0 2px 5px var(--glass-shadow);
+/* Seven icons per row. Keep the touch area larger than the artwork. */
+.social-icons{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  width:min(100%,364px);row-gap:1px;margin-inline-start:-4px;
 }
-.profile-icon{border-radius:34%;transition:transform .32s var(--ease),box-shadow .32s ease}
-.profile-icon::after{inset:2px 3px 38%;border-radius:44%;background:linear-gradient(150deg,#ffffff40,transparent 70%)}
-.profile-icon svg{display:block;width:18px;height:18px}
-@media(hover:hover){.profile-icon:hover{transform:translateY(-2px)}}
+.profile-icon{
+  aspect-ratio:1;display:grid;place-items:center;isolation:isolate;
+  position:relative;border-radius:27%;outline-offset:0;
+  transition:transform .32s var(--ease);
+  --ink-color:#fff;--tile:linear-gradient(#373738,#111112);
+  --rim:#ffffff70;--shade:#0006;
+}
+.profile-icon::before,.letterboxd-art{
+  content:"";position:absolute;inset:8%;border-radius:28%;
+  pointer-events:none;background:var(--tile);
+  box-shadow:inset .8px .85px 1px var(--rim),inset -.6px -.7px .7px #ffffff21,
+    inset 0 0 0 .75px #ffffff1c,0 2px 3px var(--shade);
+}
+.profile-icon::before{z-index:-1}
+.profile-icon .brand-svg{
+  display:block;width:var(--mark,56%);height:var(--mark,56%);
+  color:var(--ink-color);pointer-events:none;overflow:visible;
+  filter:drop-shadow(0 -.45px .25px #ffffff70) drop-shadow(0 1.1px 1px #0004);
+}
+.brand-svg .crest{stop-color:color-mix(in srgb,currentColor 76%,white)}
+.brand-svg .base{stop-color:color-mix(in srgb,currentColor 74%,var(--depth,#050505))}
+.app-youtube,.app-bodana{--mark:61%}
+.app-youtube{--ink-color:#ff3937;--play:#fff}
+.app-bodana{--play:#f33532}
+.play-mark{fill:var(--play)}
+.app-x,.app-threads,.app-substack,.app-bluesky,.app-email{--mark:63%}
+.app-coffee{--ink-color:#ffdc28;--mark:64%}
+.app-linkedin{--ink-color:#269cff;--mark:60%}
+.app-bluesky{--ink-color:#17a5ff}
+.app-substack{--ink-color:#ff6b21}
+.app-goodreads{--ink-color:#f4d6a1}
+.app-facebook{--ink-color:#2686ff;--mark:65%}
+.app-pinterest{--ink-color:#ff304c;--mark:65%}
+.app-github{--mark:64%}
+.app-email{--ink-color:#a580ff}
+.app-letterboxd::before{content:none}
+.letterboxd-art{background:center/contain no-repeat url("letterboxd-dark.webp");box-shadow:0 2px 3px var(--shade)}
+
+[data-theme=light] .profile-icon{
+  --tile:linear-gradient(180deg,var(--top,#fff),var(--bottom,#ebebec) 84%);
+  --rim:#ffffffad;--shade:#17354a40;--ink-color:#fff;--depth:var(--bottom,#eee);
+}
+[data-theme=light] .app-youtube{--top:#ff7166;--bottom:#ff322a;--play:#f6352a}
+[data-theme=light] .app-bodana{--ink-color:#ff312b;--depth:#a40709;--play:#fff}
+[data-theme=light] .app-x{--ink-color:#16161a;--depth:#000}
+[data-theme=light] .app-threads,[data-theme=light] .app-github{--top:#49494f;--bottom:#17171a;--depth:#c6c6cb}
+[data-theme=light] .app-instagram{--tile:radial-gradient(circle at 16% 106%,#ffe376,#ff702d 29%,#ed246e 55%,#a22bc1 75%,#5355df)}
+[data-theme=light] .app-instagram svg{fill:white}
+[data-theme=light] .app-substack{--top:#ff9b55;--bottom:#ff6018}
+[data-theme=light] .app-linkedin{--top:#4daff2;--bottom:#0266b3}
+[data-theme=light] .app-bluesky{--top:#50cdff;--bottom:#0874fb}
+[data-theme=light] .app-goodreads{--top:#fffaeb;--bottom:#ecdbb9;--ink-color:#543922;--depth:#281700}
+[data-theme=light] .app-facebook{--top:#409cff;--bottom:#1260e5}
+[data-theme=light] .app-pinterest{--top:#ff5c67;--bottom:#e60023}
+[data-theme=light] .app-email{--top:#a678ff;--bottom:#723cff}
+[data-theme=light] .app-coffee{--top:#fff075;--bottom:#ffcb05;--ink-color:#33240c;--depth:#000}
+[data-theme=light] .app-coffee path+path{fill:#ffdc27}
+[data-theme=light] .letterboxd-art{background-image:url("letterboxd-light.webp")}
+
+@media(hover:hover){.profile-icon:hover{transform:translateY(-3px) scale(1.07)}}
 .profile-icon:active{transform:scale(.95)}
 #music{width:36px;height:36px;display:inline-grid;place-items:center;isolation:isolate;position:relative;border-radius:50%}
 
@@ -186,13 +239,6 @@ footer{margin-top:12px}
 [data-theme=dark] .portrait{background:#192734 url("night-portrait-preview.webp") center/cover}
 [data-theme=dark] .portrait-day{opacity:0}
 [data-theme=dark] .portrait[data-failed] .portrait-day{opacity:1}
-.profile-icon::after{content:"";position:absolute;pointer-events:none;z-index:-1}
-
-/* Clear brand marks on the existing frosted-glass tiles. */
-.profile-icon .brand-svg,.profile-icon .brand-icon{display:block;width:20px;height:20px;grid-area:1/1;object-fit:contain;filter:none;pointer-events:none}
-.profile-icon .brand-icon{visibility:hidden}
-.profile-icon.brand-loaded .brand-icon{visibility:visible}
-.profile-icon.brand-loaded .brand-svg{visibility:hidden}
 #music::before{content:none}
 #music,#explore,#theme{width:36px;height:36px;border-radius:50%}
 #music svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}

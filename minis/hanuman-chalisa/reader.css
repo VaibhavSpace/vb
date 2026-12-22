@@ -66,6 +66,8 @@ h1 span{display:block;color:var(--gold);font:600 clamp(9px,.72vw,13px)/1.1 var(-
 .dev span{padding-top:.1em;margin-top:-.1em}
 body[data-script=roman] .roman{font-size:calc(clamp(28px,2.6vw,51px) * var(--text));margin-top:26px;color:var(--cream)}
 .extras{margin-top:clamp(28px,4.8vh,64px);gap:18px;flex-wrap:wrap}
+.donation{display:flex;align-items:center;justify-content:center;max-width:100%;margin:0;text-shadow:none}
+.donation svg{stroke:none}
 #meaning{color:var(--gold);border-radius:60px;padding:0 21px;min-height:49px;font-size:14px;gap:12px;background:linear-gradient(120deg,#e7b6591f,#e7b65908),#06142985;border:1px solid #f3c26fa1;backdrop-filter:blur(12px)}
 #meaning svg:first-child{width:20px}
 #meaning svg:last-child{width:17px;transition:transform .3s}

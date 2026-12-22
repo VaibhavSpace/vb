@@ -59,10 +59,6 @@ function initHome() {
     preference.addEventListener('change',updatePreference);updatePreference();
   })();
 
-  for (const icon of document.querySelectorAll('.brand-icon')) {
-    const reveal = () => { if(icon.naturalWidth>0)icon.closest('a').classList.add('brand-loaded'); };
-    icon.addEventListener('load',reveal);reveal();
-  }
   for (const button of document.querySelectorAll('.bio-toggle')) {
     const panel = document.getElementById(button.getAttribute('aria-controls'));
     button.addEventListener('click', () => {
