@@ -160,10 +160,13 @@ footer{margin-top:12px}
 .portrait-choices button[aria-pressed=true]::after{width:11px;background:#fff}
 .connect-invite{font:400 .8125rem/1.6 PlaywriteGBJ,cursive;text-align:left;margin:5px 0 7px}
 .copyright{margin:6px 0 0;text-align:center;text-align-last:center;font:700 .65rem/1.55 Carbon,monospace;letter-spacing:.06em;opacity:.84}
-/* Seven icons per row. Keep the touch area larger than the artwork. */
+/* Keep Letterboxd and Bingers together at both grid widths. */
 .social-icons{
-  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
-  width:min(100%,364px);row-gap:1px;margin-inline-start:-4px;
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
+  width:min(100%,416px);row-gap:1px;margin-inline-start:-4px;
+}
+@media(max-width:420px){
+  .social-icons{grid-template-columns:repeat(5,minmax(0,1fr));max-width:260px}
 }
 .profile-icon{
   aspect-ratio:1;display:grid;place-items:center;isolation:isolate;
@@ -196,6 +199,7 @@ footer{margin-top:12px}
 .app-bluesky{--ink-color:#17a5ff}
 .app-substack{--ink-color:#ff6b21}
 .app-goodreads{--ink-color:#f4d6a1}
+.app-bingers{--ink-color:#ff4a2d;--depth:#ad1b08;--mark:60%}
 .app-facebook{--ink-color:#2686ff;--mark:65%}
 .app-pinterest{--ink-color:#ff304c;--mark:65%}
 .app-github{--mark:64%}
@@ -218,6 +222,7 @@ footer{margin-top:12px}
 [data-theme=light] .app-linkedin{--top:#4daff2;--bottom:#0266b3}
 [data-theme=light] .app-bluesky{--top:#50cdff;--bottom:#0874fb}
 [data-theme=light] .app-goodreads{--top:#fffaeb;--bottom:#ecdbb9;--ink-color:#543922;--depth:#281700}
+[data-theme=light] .app-bingers{--top:#ff8056;--bottom:#ed391c;--depth:#ffe6db}
 [data-theme=light] .app-facebook{--top:#409cff;--bottom:#1260e5}
 [data-theme=light] .app-pinterest{--top:#ff5c67;--bottom:#e60023}
 [data-theme=light] .app-email{--top:#a678ff;--bottom:#723cff}
