@@ -8,7 +8,7 @@ function verse(art, text, roman, english, hindi, topics, notes, examples, source
   chalisa.push({art, lines, topics, notes, examples, source});
 }
 
-verse("prayer",
+verse("01",
   "श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधार।|बरनऊँ रघुबर बिमल जसु, जो दायकु फल चार।।",
   "Shri Guru charan saroj raj, nij manu mukuru sudhaar,|Baranaun Raghubar bimal jasu, jo daayaku phal chaar.",
   "With the dust of my guru’s lotus feet, I polish the mirror of my own mind.|I sing the pure glory of Rama, which brings the four fruits of life.",
@@ -18,7 +18,7 @@ verse("prayer",
   ["A colleague gets the promotion you wanted. Your first thought is that someone must have favoured them. A teacher asks, “If your name had been announced, would you have doubted the decision as quickly?” You can still examine whether it was fair. Now you can also see your own disappointment in the reflection.", "जिस पद की आपको चाह थी, वह आपके साथी को मिला। मन ने तुरंत कहा, “ज़रूर सिफ़ारिश लगी होगी।” गुरु पूछते हैं, “इसी जगह तुम्हारा नाम आता, तब भी इतनी जल्दी शक करते?” फ़ैसला सही था या गलत, इसकी जाँच अब भी हो सकती है। फ़र्क इतना है कि अब आपको अपनी निराशा भी दिखाई दे रही है।"],
   "1:64-101");
 
-verse("scribe",
+verse("02",
   "बुद्धिहीन तनु जानिके, सुमिरौं पवन-कुमार।|बल बुद्धि बिद्या देहु मोहिं, हरहु कलेस बिकार॥",
   "Buddhiheen tanu jaanike, sumiraun Pavan Kumaar,|Bal buddhi bidyaa dehu mohin, harahu kales bikaar.",
   "Aware of the limits of my understanding, I remember you, son of the wind.|Give me strength, discernment and learning. Lift my troubles and clear my faults.",
@@ -28,7 +28,7 @@ verse("scribe",
   ["You have to mark a paper written by a student who argued with you yesterday. Cover the name. Would the very same answer receive a different mark? That small pause is a way of asking for a clearer mind.", "कल जिस विद्यार्थी ने आपसे बहस की थी, आज उसकी कॉपी जाँचनी है। नाम ढककर वही उत्तर पढ़िए। क्या अब आप उसे अलग अंक देंगे? निर्णय के पहले इतना ठहरना भी इस प्रार्थना का अभ्यास है।"],
   "1:103-119");
 
-verse("summit",
+verse("03",
   "जय हनुमान ज्ञान गुन सागर।|जय कपीस तिहुँ लोक उजागर॥",
   "Jai Hanuman gyaan gun saagar,|Jai Kapees tihun lok ujaagar.",
   "Glory to Hanuman, an ocean of knowledge and virtue.|Glory to the lord of the vanaras, whose light reaches all three worlds.",
@@ -38,7 +38,7 @@ verse("summit",
   ["Two accountants spot the same mistake on a pension form. One turns it into a chance to demand money. The other circles the box and shows the pensioner how to correct it. Their knowledge is identical. You can see their character in the next thirty seconds.", "दोनों बाबुओं ने पेंशन के फ़ॉर्म में एक ही गलती पकड़ी। एक ने कहा, “अब तो पैसे लगेंगे।” दूसरे ने उस खाने पर गोला बनाकर बुज़ुर्ग को समझा दिया कि क्या भरना है। जानकारी दोनों की एक थी। गुण का पता अगले आधे मिनट में चल गया।"],
   "1:120-145");
 
-verse("crossing",
+verse("04",
   "राम दूत अतुलित बल धामा।|अंजनि पुत्र पवनसुत नामा॥",
   "Raam doot atulit bal dhaamaa,|Anjani putra Pavansut naamaa.",
   "You carry Rama’s message and hold strength beyond measure.|Born to Anjani, you are called Pavansut, son of the wind.",
@@ -48,7 +48,7 @@ verse("crossing",
   ["Imagine what Sita needs to hear in Lanka. A stranger could spend an hour describing his strength. The news that Rama has sent him, and the ring that proves it, tell her what she has been longing to know.", "लंका में बैठी सीता जी क्या सुनना चाहती होंगी? सामने आया व्यक्ति घंटे भर अपने बल की बातें कर सकता है। लेकिन “मुझे राम ने भेजा है” और साथ में राम की अँगूठी, इनसे उन्हें उस सवाल का जवाब मिल जाता है जो इतने दिनों से मन में था।"],
   "1:161-165");
 
-verse("guardian",
+verse("05",
   "महाबीर बिक्रम बजरंगी।|कुमति निवार सुमति के संगी॥",
   "Mahaabeer bikram Bajrangi,|Kumati nivaar sumati ke sangi.",
   "Great hero, brave and strong as the thunderbolt.|You drive out harmful thoughts and stand beside those who choose wisely.",
@@ -58,7 +58,7 @@ verse("guardian",
   ["Your friend wins a prize. You start composing a message about the judges being biased. Put the phone down. Can you name one thing your friend did well? That is a small opening for sumati.", "दोस्त को पुरस्कार मिला। आप लिखने लगे कि निर्णायकों ने पक्षपात किया है। ज़रा फ़ोन रखिए। दोस्त ने कौन सा एक काम सचमुच अच्छा किया था? उसे याद करने से सुमति के लिए थोड़ी जगह बनती है।"],
   "1:179-205");
 
-verse("prayer",
+verse("06",
   "कंचन बरन बिराज सुबेसा।|कानन कुंडल कुंचित केसा॥",
   "Kanchan baran biraaj subesaa,|Kaanan kundal kunchit kesaa.",
   "Your complexion shines like gold and your clothing is beautiful.|Earrings adorn your ears. Your hair falls in curls.",
@@ -68,7 +68,7 @@ verse("prayer",
   ["Try drawing the verse with a child. Ask what colour to choose, what to draw beside each cheek and whether the hair should be straight. By the end the child has quietly explained most of the verse to you.", "किसी बच्चे के साथ चौपाई का चित्र बनाइए। पूछिए, कौन सा रंग उठाएँ? दोनों गालों के पास क्या बनाएँ? बाल सीधे रखें या घुँघराले? चित्र पूरा होते-होते बच्चा आपको पूरी चौपाई समझा चुका होगा।"],
   "-");
 
-verse("summit",
+verse("07",
   "हाथ बज्र औ ध्वजा बिराजै।|काँधे मूँज जनेऊ साजै॥",
   "Haath bajra au dhvajaa biraajai,|Kaandhe moonj janeu saajai.",
   "In your hands shine the thunderbolt and the banner.|A sacred thread of munja grass rests on your shoulder.",
@@ -78,7 +78,7 @@ verse("summit",
   ["You give a favourite teacher an expensive pen at a farewell. Years later you find her marking notebooks with the same inexpensive pencil. The pen tells you how much her students loved her. The pencil tells you how she lived.", "विदाई पर बच्चों ने अपनी शिक्षिका को महँगा पेन दिया। वर्षों बाद मिले तो वे उसी साधारण पेंसिल से कॉपियाँ जाँच रही थीं। पेन देखकर बच्चों के प्रेम का पता चलता है। पेंसिल देखकर शिक्षिका के स्वभाव का।"],
   "1:206-213");
 
-verse("guardian",
+verse("08",
   "संकर सुवन केसरीनंदन।|तेज प्रताप महा जग बंदन॥",
   "Sankar suvan Kesari nandan,|Tej prataap mahaa jag bandan.",
   "You are revered as a son of Shiva and the joy of Kesari.|The world bows before your extraordinary radiance and might.",
@@ -88,7 +88,7 @@ verse("guardian",
   ["A whole town gathers to honour a rescuer. Someone in the front row whispers, “That’s my son.” Everyone else has a story about his courage. His father can still picture the small hand that once held his finger.", "किसी की जान बचाने वाले वीर के सम्मान में पूरा नगर खड़ा है। पहली पंक्ति में बैठे पिता पास वाले से कहते हैं, “यह मेरा बेटा है।” सबको उस दिन की वीरता याद है। पिता को वह छोटी सी हथेली भी याद है जो कभी उनकी उँगली पकड़ती थी।"],
   "-");
 
-verse("meeting",
+verse("09",
   "विद्यावान गुनी अति चातुर।|राम काज करिबे को आतुर॥",
   "Vidyaavaan guni ati chaatur,|Raam kaaj karibe ko aatur.",
   "You are learned, full of good qualities and quick to understand.|You are eager to take up Rama’s work.",
@@ -98,7 +98,7 @@ verse("meeting",
   ["A widow has come back three times for her pension. You spot a missing signature. You could send her home with another slip. The officer who can sign is sitting two doors away.", "पेंशन के लिए एक बुज़ुर्ग महिला तीन चक्कर लगा चुकी हैं। आप देखते हैं कि एक दस्तख़त रह गया है। फिर से कल आने को कहें? दस्तख़त करने वाले साहब तो दो कमरे छोड़कर बैठे हैं।"],
   "1:214-235");
 
-verse("family",
+verse("10",
   "प्रभु चरित्र सुनिबे को रसिया।|राम लखन सीता मन बसिया॥",
   "Prabhu charitra sunibe ko rasiyaa,|Raam Lakhan Seetaa man basiyaa.",
   "You delight in hearing the stories of your Lord.|Rama, Lakshmana and Sita dwell in your heart.",
@@ -108,7 +108,7 @@ verse("family",
   ["At a family gathering your grandmother starts telling the story of her wedding again. Someone interrupts. You ask her to finish because you love the way her eyes light up at that one moment.", "दादी फिर अपनी शादी का किस्सा सुना रही हैं। किसी ने बीच में टोक दिया। आप कहते हैं, “दादी, फिर क्या हुआ?” आगे की बात याद है। बस उस मोड़ पर उनकी आँखों की चमक फिर देखनी है।"],
   "1:236-260");
 
-verse("ring",
+verse("11",
   "सूक्ष्म रूप धरि सियहिं दिखावा।|बिकट रूप धरि लंक जरावा॥",
   "Sookshma roop dhari Siyahin dikhaavaa,|Bikat roop dhari Lank jaraavaa.",
   "You made yourself small to appear before Sita.|You took on a fearsome form to set Lanka ablaze.",
@@ -118,7 +118,7 @@ verse("ring",
   ["A rescuer forces open a jammed door. Inside, a little girl is hiding under a table. He puts his tools down, kneels and quietly tells her his name.", "बचाव दल का एक आदमी ज़ोर लगाकर फँसा दरवाज़ा खोलता है। अंदर मेज़ के नीचे एक बच्ची दुबकी है। वह औज़ार रख देता है, घुटनों के बल बैठता है और धीरे से अपना नाम बताता है।"],
   "-");
 
-verse("lanka",
+verse("12",
   "भीम रूप धरि असुर सँहारे।|रामचंद्र के काज सँवारे॥",
   "Bheem roop dhari asur sanhaare,|Raamchandra ke kaaj sanvaare.",
   "In a mighty form you defeated the demons.|You brought Rama’s work to fulfilment.",
@@ -128,7 +128,7 @@ verse("lanka",
   ["A teacher sees older pupils taking a younger child’s lunch every day. She stops them, sits with the child and checks the next week that he can eat in peace.", "बड़े बच्चे रोज़ एक छोटे बच्चे का टिफ़िन छीन लेते हैं। अध्यापिका उन्हें रोकती हैं, बच्चे के पास बैठती हैं और अगले हफ़्ते भी पता करती हैं कि अब वह चैन से खाना खा पा रहा है या नहीं।"],
   "1:264-266");
 
-verse("mountain",
+verse("13",
   "लाय सजीवन लखन जियाये।|श्रीरघुबीर हरषि उर लाये॥",
   "Laay sajeevan Lakhan jiyaaye,|Shri Raghubeer harashi ur laaye.",
   "You brought the Sanjeevani herb and revived Lakshmana.|Overjoyed, Rama drew you to his heart.",
@@ -138,7 +138,7 @@ verse("mountain",
   ["A student’s scholarship application closes tonight. One certificate is still at school. While everyone is counting the hours until the office reopens, a classmate calls the teacher who has a scanned copy.", "छात्रवृत्ति की आख़िरी तारीख़ आज है। एक प्रमाणपत्र स्कूल में रह गया। सब हिसाब लगा रहे हैं कि दफ़्तर अब कल खुलेगा। तभी एक दोस्त उस अध्यापक को फ़ोन लगाता है जिनके पास उसकी स्कैन की हुई प्रति है।"],
   "1:267-272");
 
-verse("embrace",
+verse("14",
   "रघुपति कीन्ही बहुत बड़ाई।|तुम मम प्रिय भरतहि सम भाई॥",
   "Raghupati keenhi bahut badaai,|Tum mam priya Bharatahi sam bhaai.",
   "Rama praised you with all his heart.|“Brother, you are as dear to me as Bharata.”",
@@ -148,7 +148,7 @@ verse("embrace",
   ["Your brother falls ill and leaves you the shop keys. A year later the business has doubled. When he returns, the accounts, the earnings and his old seat are all waiting for him.", "भाई बीमार पड़े तो दुकान की चाबी आपके हाथ में दे गए। साल भर में कारोबार दोगुना हो गया। भाई लौटे तो हिसाब, कमाई और उनकी पुरानी गद्दी, सब उनके लिए तैयार थे।"],
   "1:273-292");
 
-verse("embrace",
+verse("15",
   "सहस बदन तुम्हरो जस गावैं।|अस कहि श्रीपति कंठ लगावैं॥",
   "Sahas badan tumharo jas gaavain,|As kahi Shripati kanth lagaavain.",
   "“A thousand mouths shall sing your praise.”|With these words, Rama, Lord of Shri, embraced you.",
@@ -158,7 +158,7 @@ verse("embrace",
   ["A mother tells her children about the stranger who carried her to safety in a flood. Years later, her grandchildren tell the same story. One grateful voice has become a whole family’s memory.", "बाढ़ से बचाकर ले जाने वाले अनजान आदमी की कहानी माँ ने बच्चों को सुनाई। बरसों बाद नाती-पोते भी वह किस्सा सुनाते हैं। एक की कृतज्ञता को अब पूरे परिवार की आवाज़ मिल गई।"],
   "1:293-295");
 
-verse("devotion",
+verse("16",
   "सनकादिक ब्रह्मादि मुनीसा।|नारद सारद सहित अहीसा॥",
   "Sanakaadik Brahmaadi muneesaa,|Naarad Saarad sahit Aheesaa.",
   "The sages beginning with Sanaka, Brahma and the great seers sing of you.|So do Narada, Saraswati and Shesha, king of serpents.",
@@ -168,7 +168,7 @@ verse("devotion",
   ["At a beloved teacher’s farewell, the poet speaks, the singer sings and an old pupil simply folds her hands. The list of speakers tells you something about their teacher.", "प्रिय गुरुजी की विदाई में कवि कविता पढ़ते हैं, गायक गीत गाते हैं और एक पुरानी छात्रा बस हाथ जोड़ लेती है। बोलने वालों की सूची से ही गुरुजी का कुछ परिचय मिल गया।"],
   "1:296-297");
 
-verse("scribe",
+verse("17",
   "जम कुबेर दिगपाल जहाँ ते।|कबि कोबिद कहि सके कहाँ ते॥",
   "Jam Kuber digpaal jahaan te,|Kabi kobid kahi sake kahaan te.",
   "Even Yama, Kubera and all the guardians of the directions praise you.|How could poets or scholars ever describe your glory in full?",
@@ -178,7 +178,7 @@ verse("scribe",
   ["You write a tribute to your father. A visitor then tells you how he quietly paid her school fees for years. A whole chapter of his life was missing from your account.", "आपने पिता के बारे में बड़ी मेहनत से संस्मरण लिखा। तभी एक महिला आकर बताती हैं कि उनकी स्कूल की फ़ीस कई साल तक पिताजी भरते रहे। पिता के जीवन का यह पूरा अध्याय तो आपको मालूम ही नहीं था।"],
   "1:297-298");
 
-verse("meeting",
+verse("18",
   "तुम उपकार सुग्रीवहिं कीन्हा।|राम मिलाय राज पद दीन्हा॥",
   "Tum upkaar Sugreevahin keenhaa,|Raam milaay raaj pad deenhaa.",
   "You came to Sugriva’s aid.|By bringing him to Rama, you helped him regain his throne.",
@@ -188,7 +188,7 @@ verse("meeting",
   ["A tailor loses her shop. You know a school looking for someone to stitch uniforms. You take her there with a sample and introduce her to the headmistress. She gets her first order.", "एक दर्ज़ी की दुकान छूट गई। आपको मालूम है कि पास के स्कूल में वर्दियाँ सिलवानी हैं। आप उन्हें नमूने के साथ प्रधानाचार्या से मिलवा देते हैं। वहीं से उन्हें पहला काम मिलता है।"],
   "1:299-300");
 
-verse("family",
+verse("19",
   "तुम्हरो मंत्र बिभीषन माना।|लंकेश्वर भए सब जग जाना॥",
   "Tumharo mantra Bibheeshan maanaa,|Lankeshwar bhaye sab jag jaanaa.",
   "Vibhishana took your counsel to heart.|The whole world knows how he became lord of Lanka.",
@@ -198,7 +198,7 @@ verse("family",
   ["You advise a friend to tell the truth about a costly mistake. The hardest moment is the walk to the manager’s door. Good advice asks for courage from the person who follows it.", "आपने मित्र को सलाह दी कि बड़े नुकसान की बात खुद जाकर सच-सच बता दो। सबसे कठिन हैं वे दस कदम जो उसे दफ़्तर के दरवाज़े तक चलने हैं। सलाह मानने में भी साहस लगता है।"],
   "1:301-309");
 
-verse("sun",
+verse("20",
   "जुग सहस्र जोजन पर भानू।|लील्यो ताहि मधुर फल जानू॥",
   "Jug sahasra jojan par bhaanoo,|Leelyo taahi madhur phal jaanoo.",
   "The sun shone at a vast distance in the sky.|You mistook it for a sweet fruit and swallowed it.",
@@ -208,7 +208,7 @@ verse("sun",
   ["A little boy on a terrace asks his mother to lift him just a bit higher so he can pick the moon. For him the only distance left is the length of her arms.", "छत पर बच्चा कहता है, “माँ, थोड़ा और ऊपर उठाओ, मैं चाँद तोड़ लूँ।” उसके हिसाब से बस माँ के हाथ जितनी दूरी और बची है।"],
   "-");
 
-verse("crossing",
+verse("21",
   "प्रभु मुद्रिका मेलि मुख माहीं।|जलधि लाँघि गए अचरज नाहीं॥",
   "Prabhu mudrikaa meli mukh maaheen,|Jaladhi laanghi gaye acharaj naaheen.",
   "You kept Rama’s signet ring safe in your mouth.|That you crossed the ocean in a leap comes as no surprise.",
@@ -218,7 +218,7 @@ verse("crossing",
   ["You have always called your aunt generous. One day you learn that she gave away the money she had saved for a holiday. Suddenly you understand the size of a word you often used.", "आप हमेशा कहते थे कि बुआ बहुत उदार हैं। एक दिन पता चला कि घूमने जाने के लिए जो पैसे जोड़े थे, वे किसी की फ़ीस में दे दिए। रोज़ बोले जाने वाले शब्द का अर्थ आज खुला।"],
   "1:324-334");
 
-verse("mountain",
+verse("22",
   "दुर्गम काज जगत के जेते।|सुगम अनुग्रह तुम्हरे तेते॥",
   "Durgam kaaj jagat ke jete,|Sugam anugrah tumhare tete.",
   "All the tasks in the world that seem so difficult|become easier through your grace.",
@@ -228,7 +228,7 @@ verse("mountain",
   ["Your grandfather’s letters fill an entire trunk. You want to preserve them. Every Sunday you and your sister read and scan five. Soon you find yourself looking forward to opening the trunk.", "दादाजी की चिट्ठियों से पूरी पेटी भरी है। उन्हें सहेजना है। हर रविवार आप और बहन पाँच चिट्ठियाँ पढ़कर उनकी प्रतियाँ बना लेते हैं। कुछ ही हफ़्तों में रविवार का इंतज़ार होने लगता है।"],
   "1:335-337,472-495");
 
-verse("guardian",
+verse("23",
   "राम दुआरे तुम रखवारे।|होत न आज्ञा बिनु पैसारे॥",
   "Raam duaare tum rakhvaare,|Hot na aagyaa binu paisaare.",
   "You stand guard at Rama’s door.|No one enters without your leave.",
@@ -238,7 +238,7 @@ verse("guardian",
   ["A principal enrols in a music class. The young teacher stops her halfway through a song. Can she smile, listen to the note again and ask to try once more?", "स्कूल की प्रधानाचार्या संगीत सीखने गईं। उम्र में छोटी शिक्षिका ने आधे गीत में रोक दिया। क्या वे मुस्कुराकर कह सकेंगी, “वह सुर एक बार फिर सुनाइए, मैं दोबारा गाती हूँ”?"],
   "1:338-374");
 
-verse("meeting",
+verse("24",
   "सब सुख लहै तुम्हारी सरना।|तुम रक्षक काहू को डर ना॥",
   "Sab sukh lahai tumhaari sarnaa,|Tum rakshak kaahoo ko dar naa.",
   "Those who seek shelter in you find every joy.|With you as their protector, whom need they fear?",
@@ -248,7 +248,7 @@ verse("meeting",
   ["Tomorrow you must speak at a difficult hearing. A friend calls to say she will meet you outside and go in with you. The hearing is still tomorrow. Tonight you can sleep.", "कल एक कठिन सुनवाई है। सहेली का फ़ोन आता है, “बाहर मिलूँगी, दोनों साथ अंदर चलेंगे।” सुनवाई अब भी कल ही है। फ़र्क बस इतना है कि आज रात नींद आ जाएगी।"],
   "1:375-386");
 
-verse("summit",
+verse("25",
   "आपन तेज सम्हारो आपै।|तीनों लोक हाँक तें काँपै॥",
   "Aapan tej samhaaro aapai,|Teenon lok haank ten kaanpai.",
   "Only you can contain your own immense power.|A single roar from you makes the three worlds tremble.",
@@ -258,7 +258,7 @@ verse("summit",
   ["A senior lawyer can silence a nervous trainee with one sentence. During an argument she waits, lets him finish, then asks him to show her the page she missed.", "वरिष्ठ वकील एक वाक्य में घबराए हुए सहायक को चुप करा सकती हैं। बहस के बीच वे रुकती हैं, उसकी पूरी बात सुनती हैं और कहती हैं, “जो पन्ना मुझसे छूट गया, ज़रा वह दिखाओ।”"],
   "2:66-79");
 
-verse("lanka",
+verse("26",
   "भूत पिसाच निकट नहिं आवै।|महाबीर जब नाम सुनावै॥",
   "Bhoot pisaach nikat nahin aavai,|Mahaabeer jab naam sunaavai.",
   "Ghosts and malevolent spirits keep their distance|when the name of the great hero rings out.",
@@ -268,7 +268,7 @@ verse("lanka",
   ["Think of the cousin you call every Sunday, even when there is no news. One night you need help. You already know whose number to dial and how to begin.", "हर रविवार आप अपने भाई को फ़ोन करते हैं, भले ही बताने को कोई ख़ास बात न हो। एक रात मदद की ज़रूरत पड़ी। आपको सोचना नहीं पड़ा कि किसे फ़ोन करें और बात कहाँ से शुरू करें।"],
   "2:80-89");
 
-verse("ring",
+verse("27",
   "नासै रोग हरै सब पीरा।|जपत निरंतर हनुमत बीरा॥",
   "Naasai rog harai sab peeraa,|Japat nirantar Hanumat beeraa.",
   "The verse prays for illness to fade and pain to be lifted|through constant remembrance of brave Hanuman.",
@@ -278,7 +278,7 @@ verse("ring",
   ["A patient far from home gets a message saying, “I’m on the train. I’ll be there in the morning.” Treatment continues. The long night ahead already feels less lonely.", "घर से दूर अस्पताल में भर्ती किसी को संदेश मिलता है, “ट्रेन में बैठ गया हूँ। सुबह तुम्हारे पास होऊँगा।” इलाज अपनी जगह चल रहा है। अब रात का अकेलापन कुछ कम लगने लगा।"],
   "2:111-119");
 
-verse("devotion",
+verse("28",
   "संकट तें हनुमान छुड़ावै।|मन क्रम बचन ध्यान जो लावै॥",
   "Sankat ten Hanuman chhudaavai,|Man kram bachan dhyaan jo laavai.",
   "Hanuman guides out of trouble those|who turn to him in thought, action and speech.",
@@ -288,7 +288,7 @@ verse("devotion",
   ["You want your neighbour’s daughter to keep studying. You tell her you will teach her maths on Saturdays. At ten on Saturday she opens the door and finds you there, notebook in hand.", "मन में इच्छा हुई कि पड़ोस की बच्ची की पढ़ाई चलती रहे। उससे कहा कि शनिवार को गणित पढ़ाऊँगा। शनिवार को दस बजे उसने दरवाज़ा खोला तो आप कॉपी लिए सामने खड़े थे।"],
   "2:124-129");
 
-verse("family",
+verse("29",
   "सब पर राम तपस्वी राजा।|तिन के काज सकल तुम साजा॥",
   "Sab par Raam tapasvee raajaa,|Tin ke kaaj sakal tum saajaa.",
   "Rama, the ascetic king, rules over all.|You saw every task of his through to completion.",
@@ -298,7 +298,7 @@ verse("family",
   ["An officer who once walked six kilometres to school reads a request for a village bus. She notices something the timetable misses. The first bus arrives after the school bell.", "जो अधिकारी कभी छह किलोमीटर पैदल स्कूल जाती थीं, उनके पास गाँव में बस चलाने की अर्ज़ी आई। समय देखकर उन्होंने पूछा, “पहली बस तो घंटी बजने के बाद पहुँचेगी। बच्चे पहली कक्षा कैसे पढ़ेंगे?”"],
   "2:140-179");
 
-verse("prayer",
+verse("30",
   "और मनोरथ जो कोइ लावै।|सोइ अमित जीवन फल पावै॥",
   "Aur manorath jo koi laavai,|Soi amit jeevan phal paavai.",
   "Whoever comes to you with a wish in the heart|receives the immeasurable fruit of life.",
@@ -308,7 +308,7 @@ verse("prayer",
   ["You visit a teacher hoping to pass one exam. You pass, but you also acquire a love of reading. Twenty years later you are still borrowing books. How would you mark that on a scorecard?", "गुरुजी के पास एक परीक्षा पास करने गए थे। परीक्षा निकल गई, साथ ही पढ़ने का चाव लग गया। बीस साल बाद भी पुस्तकालय से किताबें ला रहे हैं। अंकपत्र में इस फल को कहाँ लिखेंगे?"],
   "2:180-184");
 
-verse("devotion",
+verse("31",
   "चारों जुग परताप तुम्हारा।|है परसिद्ध जगत उजियारा॥",
   "Chaaron jug partaap tumhaaraa,|Hai parsiddh jagat ujiyaaraa.",
   "Your glory endures through all four ages.|Your fame spreads light throughout the world.",
@@ -318,7 +318,7 @@ verse("devotion",
   ["Your grandmother told you how Hanuman went looking for Sita. Years later, a child in your class feels forgotten. Remembering the story, you go and sit beside him. Where did that story end?", "नानी ने आपको सुनाया था कि हनुमान जी सीता जी को खोजने गए। बरसों बाद आपकी कक्षा में एक बच्चा खुद को अकेला समझ रहा है। वही कथा याद आई और आप उसके पास जाकर बैठ गए। कथा कहाँ समाप्त हुई?"],
   "2:184-191");
 
-verse("guardian",
+verse("32",
   "साधु संत के तुम रखवारे।|असुर निकंदन राम दुलारे॥",
   "Saadhu sant ke tum rakhvaare,|Asur nikandan Raam dulaare.",
   "You watch over sages and saints.|You vanquish demons and are dearly loved by Rama.",
@@ -328,7 +328,7 @@ verse("guardian",
   ["A supervisor blames a new employee for an error. You were in the meeting and know she warned the team. You say so while she is still in the room.", "अधिकारी ने ग़लती का सारा दोष नई कर्मचारी पर डाल दिया। आप बैठक में थे। आपने उसे पहले ही सबको सावधान करते सुना था। उसके कमरे से जाने से पहले ही आप यह बात सबके सामने कह देते हैं।"],
   "2:192-202");
 
-verse("ring",
+verse("33",
   "अष्ट सिद्धि नौ निधि के दाता।|अस बर दीन जानकी माता॥",
   "Ashta siddhi nau nidhi ke daataa,|As bar deen Jaanaki maataa.",
   "You can bestow the eight spiritual powers and the nine treasures.|Mother Janaki, Sita, gave you this blessing.",
@@ -338,7 +338,7 @@ verse("ring",
   ["A retired teacher refuses a personal reward. Her former students start a scholarship and ask her to choose a child each year. Now she accepts the gift with delight.", "सेवानिवृत्त अध्यापिका अपने लिए उपहार लेने से मना कर देती हैं। पुराने विद्यार्थी छात्रवृत्ति शुरू करके कहते हैं, “हर साल एक बच्चा आप चुनेंगी।” इस बार उन्होंने ख़ुशी से उपहार स्वीकार कर लिया।"],
   "2:207-221");
 
-verse("devotion",
+verse("34",
   "राम रसायन तुम्हरे पासा।|सदा रहो रघुपति के दासा॥",
   "Raam rasaayan tumhare paasaa,|Sadaa raho Raghupati ke daasaa.",
   "You hold the life-giving elixir of devotion to Rama.|You remain forever in his service.",
@@ -348,7 +348,7 @@ verse("devotion",
   ["You volunteer to distribute blankets. On arrival you find there will be no photographs or public thanks. If your enthusiasm suddenly fades, you have just discovered something in your bag.", "कंबल बाँटने के लिए नाम लिखाया। पहुँचे तो पता चला कि न तस्वीर खिंचेगी, न मंच से नाम पुकारा जाएगा। यदि अचानक उत्साह उतर गया तो अपनी गठरी में रखी एक चीज़ दिखाई दे गई।"],
   "2:235-239");
 
-verse("embrace",
+verse("35",
   "तुम्हरे भजन राम को पावै।|जनम जनम के दुख बिसरावै॥",
   "Tumhare bhajan Raam ko paavai,|Janam janam ke dukh bisraavai.",
   "Through devotion to you, one finds Rama.|The sorrows of lifetime after lifetime fade from memory.",
@@ -358,7 +358,7 @@ verse("embrace",
   ["After hours waiting at the station you have a long list of complaints about the delay. Then your daughter steps off the train after a year away. Which complaint do you remember as you hug her?", "स्टेशन पर घंटों इंतज़ार में देरी की कितनी शिकायतें मन में जोड़ लीं। फिर साल भर बाद बेटी ट्रेन से उतरी। उसे गले लगाते समय कौन सी शिकायत याद रही?"],
   "2:297-305");
 
-verse("family",
+verse("36",
   "अंत काल रघुबर पुर जाई।|जहाँ जन्म हरि-भक्त कहाई॥",
   "Ant kaal Raghubar pur jaai,|Jahaan janma Hari bhakt kahaai.",
   "At life’s end, one goes to Rama’s abode.|Wherever one is born, one is known as a devotee of Hari.",
@@ -368,7 +368,7 @@ verse("family",
   ["You return to your old neighbourhood after thirty years. A woman calls out, “You’re the one who used to read to my mother every evening.” How much of your résumé would you trade for that introduction?", "तीस साल बाद पुरानी गली में लौटे। एक महिला ने पहचान लिया, “आप वही हैं न, जो मेरी माँ को रोज़ शाम किताब पढ़कर सुनाते थे?” इस एक परिचय के सामने अपनी कितनी उपाधियाँ याद रहेंगी?"],
   "2:306-316");
 
-verse("prayer",
+verse("37",
   "और देवता चित्त न धरई।|हनुमत सेइ सर्व सुख करई॥",
   "Aur devataa chitta na dharai,|Hanumat sei sarva sukh karai.",
   "The heart need seek no other deity.|In serving Hanuman it finds every joy.",
@@ -378,7 +378,7 @@ verse("prayer",
   ["An hour goes by as you rewrite a flattering birthday message to your boss. A colleague beside you is struggling to finish a task you know well. Where could ten minutes of that attention go?", "साहब के जन्मदिन पर तारीफ़ भरा संदेश लिखने और मिटाने में घंटा निकल गया। बगल में बैठा साथी एक ऐसे काम में अटका है जो आपको अच्छी तरह आता है। उसी ध्यान के दस मिनट कहाँ लग सकते हैं?"],
   "2:319-326");
 
-verse("guardian",
+verse("38",
   "संकट कटै मिटै सब पीरा।|जो सुमिरै हनुमत बलबीरा॥",
   "Sankat katai mitai sab peeraa,|Jo sumirai Hanumat balbeeraa.",
   "Troubles pass and suffering falls away|for one who remembers the mighty, courageous Hanuman.",
@@ -388,7 +388,7 @@ verse("guardian",
   ["A friend calls in distress. You cannot fix the problem tonight. Remembering the ring in Sita’s hand, you send a small assurance, “I heard you. I’m coming over.”", "मित्र ने परेशानी में फ़ोन किया। आज रात पूरी समस्या हल करना आपके हाथ में नहीं है। सीता जी की हथेली पर रखी मुद्रिका याद आती है। आप संदेश भेजते हैं, “तुम्हारी बात सुनी है। आ रहा हूँ।”"],
   "2:337-340");
 
-verse("scribe",
+verse("39",
   "जै जै जै हनुमान गोसाईं।|कृपा करहु गुरुदेव की नाईं॥",
   "Jai jai jai Hanuman Gosaain,|Kripaa karahu Gurudev ki naain.",
   "Three times I hail you, Lord Hanuman.|Show me the grace a teacher shows a pupil.",
@@ -398,7 +398,7 @@ verse("scribe",
   ["A child asks you to solve the last sum so she can go out to play. You point to the one sign she copied wrongly. A minute later she has solved it herself.", "बच्ची ने कहा कि आख़िरी सवाल आप कर दो, मुझे खेलने जाना है। आपने बस उस जगह उँगली रख दी जहाँ उसने चिह्न ग़लत उतारा था। एक मिनट बाद उसने खुद सवाल कर लिया।"],
   "2:343-349");
 
-verse("devotion",
+verse("40",
   "जो सत बार पाठ कर कोई।|छूटहि बंदि महा सुख होई॥",
   "Jo sat baar paath kar koi,|Chhootahi bandi mahaa sukh hoi.",
   "Whoever recites this hymn a hundred times|is freed from bondage and finds great joy.",
@@ -408,7 +408,7 @@ verse("devotion",
   ["You drank water yesterday. When you are thirsty today, would the memory of yesterday’s glass be enough? Try returning to a line you know by heart and listening to it today.", "कल पानी पिया था। आज प्यास लगी तो कल के गिलास की याद से काम चल जाएगा? जिस चौपाई को आप कंठस्थ जानते हैं, उसे आज एक बार अपने कानों से फिर सुनकर देखिए।"],
   "2:350-363");
 
-verse("scribe",
+verse("41",
   "जो यह पढ़ै हनुमान चालीसा।|होय सिद्धि साखी गौरीसा॥",
   "Jo yah padhai Hanuman Chaaleesaa,|Hoy siddhi saakhee Gaureesaa.",
   "For one who reads this Hanuman Chalisa,|the hymn promises fulfilment, with Shiva, lord of Gauri, as witness.",
@@ -418,7 +418,7 @@ verse("scribe",
   ["Try the first doha once at your usual pace. Now pause after nij, “my own”. Whose mirror am I about to clean? One extra breath can change the question you take away.", "पहला दोहा अपनी रोज़ की गति से पढ़िए। अब ‘निज’ पर ज़रा ठहरिए। दर्पण किसका साफ़ करने चला हूँ? बस एक साँस का विराम और मन में एक नया सवाल आ गया।"],
   "2:53-64,364-367");
 
-verse("prayer",
+verse("42",
   "तुलसीदास सदा हरि चेरा।|कीजै नाथ हृदय महँ डेरा॥",
   "Tulsidaas sadaa Hari cheraa,|Keejai Naath hriday mahan deraa.",
   "Tulsidas is forever a servant of Hari.|O Lord, make your home in my heart.",
@@ -428,7 +428,7 @@ verse("prayer",
   ["Your son watches you stop on the way home to help a stranger push a stalled scooter. Later he asks why you stopped. That is a good moment to explain what you prayed for this morning.", "घर लौटते समय आपने रुककर एक अनजान आदमी का बंद स्कूटर धकेला। साथ चल रहा बेटा पूछता है, “आप क्यों रुके थे?” सुबह पाठ में क्या माँगा था, उसे समझाने का कितना अच्छा अवसर है।"],
   "2:368-370");
 
-verse("family",
+verse("43",
   "पवनतनय संकट हरन, मंगल मूरति रूप।|राम लखन सीता सहित, हृदय बसहु सुर भूप॥",
   "Pavan tanay sankat haran, mangal moorati roop,|Raam Lakhan Seetaa sahit, hriday basahu sur bhoop.",
   "Son of the wind, remover of distress, embodiment of goodness,|O lord among the gods, dwell in my heart with Rama, Lakshmana and Sita.",

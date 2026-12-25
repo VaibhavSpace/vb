@@ -11,5 +11,6 @@ Each entry in `verses.js` contains a pair of lines in Awadhi, a pronunciation gu
 Publish the complete Mini directory, including both `art/` and `audio/`. No build step is required. Run a local web server for previews so the browser can play local recordings through Web Audio.
 
 - Each page number corresponds to a file from `art/01.webp` through `art/43.webp`. Pages 1 and 2 are the opening dohas, pages 3 to 42 are the chaupais and page 43 is the closing doha.
-- The 3840 × 2160 paintings are upscaled from AI-generated illustrations. Each has a 1600 × 900 version under `art/standard/`. The browser chooses one size per image. The older named WebPs are fallbacks.
+- The 3840 × 2160 paintings are upscaled from AI-generated illustrations. Each has a 1600 × 900 version under `art/standard/`. If one size fails, only the other size of that same scene can appear.
+- Run `node check-art.cjs` in this directory to verify the 43 verse assignments, file sizes, dimensions and duplicates. Before committing, stage the entire Mini including the new folders and run `node check-art.cjs --staged` to verify the Git index.
 - `music.js` plays the original score and Tanpura Meditation with Web Audio. Five instrumental loops load on demand from `audio/`. They are Dawn (bansuri), Twilight (veena), Moonlight (sarod), Offering (harmonium) and Lotus (Carnatic violin).

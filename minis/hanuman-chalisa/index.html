@@ -10,15 +10,14 @@
 <meta property="og:description" content="Read the illustrated Chalisa at your own pace, with optional Hindi and English meanings.">
 <meta property="og:image" content="https://vaibhavbodana.com/minis/hanuman-chalisa/art/standard/01.webp">
 <link rel="icon" href="lotus.svg" type="image/svg+xml">
-<link rel="preload" href="art/standard/01.webp" imagesrcset="art/standard/01.webp 1600w, art/01.webp 3840w" imagesizes="(max-width: 540px) 120vw, (max-width: 800px) 150vw, 100vw" as="image">
 <link rel="preload" href="Biryani-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="reader.css">
-<script defer src="verses.js"></script>
+<link rel="stylesheet" href="reader.css?v=43">
+<script defer src="verses.js?v=43"></script>
 <script defer src="music.js"></script>
-<script defer src="reader.js"></script>
+<script defer src="reader.js?v=43"></script>
 <script defer src="garden.js"></script>
 </head>
-<body data-art="prayer">
+<body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 3.5 2 4v15c3-.6 7-.1 10 2 3-2.1 7-2.6 10-2V4c-3-.5-7 0-10 2v15"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
@@ -36,7 +35,7 @@
 </svg>
 
 <div id="scenery" aria-hidden="true">
-  <div id="paintings"><img class="painting shown" src="art/standard/01.webp" srcset="art/standard/01.webp 1600w, art/01.webp 3840w" sizes="(max-width: 540px) 120vw, (max-width: 800px) 150vw, 100vw" fetchpriority="high" alt=""></div>
+  <div id="paintings"></div>
   <canvas id="garden"></canvas>
   <div id="shade"></div>
 </div>

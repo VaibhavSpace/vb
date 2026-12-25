@@ -20,7 +20,7 @@
     return n > 0 && n <= last + 1 ? n - 1 : 0;
   }
   let index = fromLink(), open = false, timer, auto = false, bookmarked = false;
-  let fade, pageAnimation, activeArt = 0, imageTicket = 0;
+  let fade, pageAnimation, activeArt, imageTicket = 0;
   const pressed = (node, active) => node.setAttribute('aria-pressed', String(active));
   const title = (node, text) => { node.title = text; node.setAttribute('aria-label', text); };
   const icon = (node, name) => node.querySelector('use').setAttribute('href','#i-' + name);
@@ -31,19 +31,8 @@
     clearTimeout(fade);
     fade = setTimeout(() => $('message').classList.remove('active'), 2200);
   }
-  // A page owns one composition. The former shared artwork is a fallback if an image fails to load.
-  const paintings = new Map([[0,document.querySelector('.painting.shown')]]);
-  const artSizes = paintings.get(0).sizes;
-  function fallback(image, page) {
-    image.onerror = null;
-    image.removeAttribute('srcset');
-    image.src = chalisa[page].art + '.webp';
-  }
-  {
-    const first = paintings.get(0);
-    first.onerror = () => fallback(first,0);
-    if (first.complete && !first.naturalWidth) fallback(first,0);
-  }
+  const paintings = new Map();
+  const artSizes = '(max-width: 540px) 120vw, (max-width: 800px) 150vw, 100vw';
 
   function prepareArt(page, priority) {
     const cached = paintings.get(page);
@@ -56,8 +45,7 @@
     image.alt = '';
     image.decoding = 'async';
     image.fetchPriority = priority;
-    image.onerror = () => fallback(image,page);
-    const file = pad(page+1) + '.webp';
+    const file = chalisa[page].art + '.webp';
     if (!navigator.connection?.saveData) {
       image.sizes = artSizes;
       image.srcset = 'art/standard/' + file + ' 1600w, art/' + file + ' 3840w';
@@ -79,22 +67,30 @@
     const ticket = ++imageTicket;
     clearTimeout(releaseArt);
     trimArt([page,page+1]);
+    paintings.get(activeArt)?.classList.remove('shown');
+    document.body.dataset.art = chalisa[page].art;
     const next = prepareArt(page,'high');
     try {
       await next.decode();
     } catch {
       if (ticket !== imageTicket) return;
-      if (next.onerror) fallback(next,page);
-      try { await next.decode(); } catch { return; }
+      // A failed image may only be replaced by the same scene at its other size.
+      const standard = (next.currentSrc || next.src).includes('/art/standard/');
+      next.removeAttribute('srcset');
+      next.src = (standard ? 'art/' : 'art/standard/') + chalisa[page].art + '.webp';
+      try {
+        await next.decode();
+      } catch {
+        if (ticket !== imageTicket) return;
+        next.remove();
+        paintings.delete(page);
+        notify('Illustration ' + chalisa[page].art + ' is unavailable.');
+        return;
+      }
     }
     if (ticket !== imageTicket) return;
-    const old = activeArt;
     activeArt = page;
-    document.body.dataset.art = chalisa[page].art;
-    if (old !== page) {
-      next.classList.add('shown');
-      paintings.get(old).classList.remove('shown');
-    }
+    next.classList.add('shown');
     if (page < last && !navigator.connection?.saveData) prepareArt(page+1,'low');
     // Allow the outgoing painting to finish its fade, then release its decoded pixels.
     releaseArt = setTimeout(() => trimArt([page+1]), state.motion ? 1100 : 0);
