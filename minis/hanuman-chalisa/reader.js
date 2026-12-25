@@ -5,7 +5,7 @@
   const pad = n => String(n).padStart(2, '0');
   const last = chalisa.length - 1;
   const state = {
-    lang: 'en', script: 'both', size: '1', volume: 45, seconds: 15,
+    lang: 'en', script: 'both', size: '1', volume: 45, seconds: 15, soundtrack: 'original',
     motion: !matchMedia('(prefers-reduced-motion: reduce)').matches, saved: []
   };
   const storeKey = 'vb-chalisa-v1';
@@ -20,7 +20,7 @@
     return n > 0 && n <= last + 1 ? n - 1 : 0;
   }
   let index = fromLink(), open = false, timer, auto = false, bookmarked = false;
-  let fade, pageAnimation, activeArt = 'prayer', imageTicket = 0;
+  let fade, pageAnimation, activeArt = 0, imageTicket = 0;
   const pressed = (node, active) => node.setAttribute('aria-pressed', String(active));
   const title = (node, text) => { node.title = text; node.setAttribute('aria-label', text); };
   const icon = (node, name) => node.querySelector('use').setAttribute('href','#i-' + name);
@@ -31,40 +31,73 @@
     clearTimeout(fade);
     fade = setTimeout(() => $('message').classList.remove('active'), 2200);
   }
-  const source = art => '' + art + '.webp';
-  // Reuse the same image node for download, decode and display so an uncached
-  // second request can never leave an empty frame in the middle of a turn.
-  const paintings = new Map([['prayer', document.querySelector('.painting.shown')]]);
-  function prepareArt(art) {
-    if (!paintings.has(art)) {
-      const image = new Image();
-      image.classList.add('painting');
-      image.alt = '';
-      image.decoding = 'async';
-      image.src = source(art);
-      paintings.set(art, image);
-      $('paintings').appendChild(image);
-    }
-    return paintings.get(art);
+  // A page owns one composition. The former shared artwork is a fallback if an image fails to load.
+  const paintings = new Map([[0,document.querySelector('.painting.shown')]]);
+  const artSizes = paintings.get(0).sizes;
+  function fallback(image, page) {
+    image.onerror = null;
+    image.removeAttribute('srcset');
+    image.src = chalisa[page].art + '.webp';
   }
-  async function showArt(art) {
+  {
+    const first = paintings.get(0);
+    first.onerror = () => fallback(first,0);
+    if (first.complete && !first.naturalWidth) fallback(first,0);
+  }
+
+  function prepareArt(page, priority) {
+    const cached = paintings.get(page);
+    if (cached) {
+      cached.fetchPriority = priority;
+      return cached;
+    }
+    const image = new Image();
+    image.className = 'painting';
+    image.alt = '';
+    image.decoding = 'async';
+    image.fetchPriority = priority;
+    image.onerror = () => fallback(image,page);
+    const file = pad(page+1) + '.webp';
+    if (!navigator.connection?.saveData) {
+      image.sizes = artSizes;
+      image.srcset = 'art/standard/' + file + ' 1600w, art/' + file + ' 3840w';
+    }
+    image.src = 'art/standard/' + file;
+    paintings.set(page,image);
+    $('paintings').appendChild(image);
+    return image;
+  }
+  function trimArt(keep) {
+    for (const [page,image] of paintings) {
+      if (page === activeArt || keep.includes(page)) continue;
+      paintings.delete(page);
+      image.remove();
+    }
+  }
+  let releaseArt;
+  async function showArt(page) {
     const ticket = ++imageTicket;
-    if (art === activeArt) return;
-    const next = prepareArt(art);
+    clearTimeout(releaseArt);
+    trimArt([page,page+1]);
+    const next = prepareArt(page,'high');
     try {
       await next.decode();
     } catch {
-      if (paintings.get(art) === next && next !== paintings.get(activeArt)) {
-        paintings.delete(art);
-        next.remove();
-      }
-      return;
+      if (ticket !== imageTicket) return;
+      if (next.onerror) fallback(next,page);
+      try { await next.decode(); } catch { return; }
     }
     if (ticket !== imageTicket) return;
-    const old = paintings.get(activeArt);
-    document.body.dataset.art = activeArt = art;
-    next.classList.add('shown');
-    old.classList.remove('shown');
+    const old = activeArt;
+    activeArt = page;
+    document.body.dataset.art = chalisa[page].art;
+    if (old !== page) {
+      next.classList.add('shown');
+      paintings.get(old).classList.remove('shown');
+    }
+    if (page < last && !navigator.connection?.saveData) prepareArt(page+1,'low');
+    // Allow the outgoing painting to finish its fade, then release its decoded pixels.
+    releaseArt = setTimeout(() => trimArt([page+1]), state.motion ? 1100 : 0);
   }
   let selectedLine = -1;
   function focusLine(n) {
@@ -122,7 +155,7 @@
   }
   function render(){
     const item = chalisa[index];
-    showArt(item.art);
+    showArt(index);
     $('heading').textContent = label(index);
     putLines($('script'), item.lines[0]);
     putLines($('roman'), item.lines[1]);
@@ -138,9 +171,6 @@
     showSave();
     if (open) translate();
     if (index === last && auto) setAuto(false);
-    if (!navigator.connection?.saveData) {
-      for (const item of chalisa.slice(index + 1, index + 3)) prepareArt(item.art);
-    }
   }
   function go(to, animate = true) {
     if (index === to || to < 0 || to > last) return;
@@ -172,8 +202,7 @@
     if (auto && index === last) go(0);
     pressed($('auto'), value);
     icon($('auto'), value ? 'pause' : 'play');
-    $('auto').querySelector('span').textContent = value ? 'Pause' : 'Auto-play';
-    title($('auto'), value ? 'Pause auto-play' : 'Auto-turn pages');
+    title($('auto'), value ? 'Pause auto-play' : 'Auto-play');
     if (value) notify('Turning pages every ' + state.seconds + ' seconds');
     schedule();
   }
@@ -221,14 +250,42 @@
     score.volume(state.volume);
     write();
   };
-  $('music').onclick = async () => {
-    if (state.volume === 0) { state.volume = 45; $('volume').value = 45; write(); }
-    try {
-      const on = await score.toggle(state.volume);
-      pressed($('music'),on);
-      title($('music'),on ? 'Pause background music' : 'Play background music');
-    } catch { notify('Music could not start. Tap Music to try again.'); }
+  const names = {
+    original:'Music', bansuri:'Bansuri', veena:'Veena', meditation:'Tanpura',
+    sarod:'Sarod', harmonium:'Harmonium', violin:'Violin'
   };
+  if (!Object.hasOwn(names,state.soundtrack)) state.soundtrack = 'original';
+  function musicLabel(on) {
+    $('soundtrack').value = state.soundtrack;
+    $('track-name').textContent = names[state.soundtrack];
+    pressed($('music'),on);
+    const label = state.soundtrack === 'original' ? 'original' : names[state.soundtrack];
+    title($('music'),(on ? 'Pause' : 'Play') + ' background music · ' + label);
+  }
+  musicLabel(false);
+  async function playMusic(name,on) {
+    if (on && !state.volume) { state.volume = 45; $('volume').value = 45; }
+    try {
+      const playing = await score.set(name,state.volume,on);
+      if (playing === undefined) return;
+      state.soundtrack = name;
+      musicLabel(playing);
+      write();
+    } catch (error) {
+      // Some browsers require a direct tap even after a native menu selection.
+      if (error.name === 'NotAllowedError' && $('music').getAttribute('aria-pressed') !== 'true') {
+        state.soundtrack = name;
+        musicLabel(false);
+        write();
+        notify('Tap the waveform to play ' + names[name] + '.');
+        return;
+      }
+      $('soundtrack').value = state.soundtrack;
+      notify('Music could not start. Tap Music to try again.');
+    }
+  }
+  $('music').onclick = () => playMusic(state.soundtrack,$('music').getAttribute('aria-pressed') !== 'true');
+  $('soundtrack').onchange = e => playMusic(e.target.value,true);
   $('auto').onclick = () => setAuto(!auto);
   $('meaning').onclick = toggleMeaning;
   $('previous').onclick = () => go(index - 1);

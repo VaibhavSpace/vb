@@ -8,9 +8,9 @@
 <meta name="description" content="An illustrated Hanuman Chalisa. Read all 40 chaupais and three dohas in Devanagari, with Roman pronunciation, Hindi and English meanings, and reflections from Eshan Mahesh’s conversations.">
 <meta property="og:title" content="Hanuman Chalisa with Meaning">
 <meta property="og:description" content="Read the illustrated Chalisa at your own pace, with optional Hindi and English meanings.">
-<meta property="og:image" content="https://vaibhavbodana.com/minis/hanuman-chalisa/prayer.webp">
+<meta property="og:image" content="https://vaibhavbodana.com/minis/hanuman-chalisa/art/standard/01.webp">
 <link rel="icon" href="lotus.svg" type="image/svg+xml">
-<link rel="preload" href="prayer.webp" as="image">
+<link rel="preload" href="art/standard/01.webp" imagesrcset="art/standard/01.webp 1600w, art/01.webp 3840w" imagesizes="(max-width: 540px) 120vw, (max-width: 800px) 150vw, 100vw" as="image">
 <link rel="preload" href="Biryani-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="reader.css">
 <script defer src="verses.js"></script>
@@ -36,7 +36,7 @@
 </svg>
 
 <div id="scenery" aria-hidden="true">
-  <div id="paintings"><img class="painting shown" src="prayer.webp" fetchpriority="high" alt=""><img class="painting" alt=""></div>
+  <div id="paintings"><img class="painting shown" src="art/standard/01.webp" srcset="art/standard/01.webp 1600w, art/01.webp 3840w" sizes="(max-width: 540px) 120vw, (max-width: 800px) 150vw, 100vw" fetchpriority="high" alt=""></div>
   <canvas id="garden"></canvas>
   <div id="shade"></div>
 </div>
@@ -52,10 +52,24 @@
       <a href="/minis/" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>Minis</a>
     </nav>
     <div class="tools">
-      <button id="music" class="glass" aria-pressed="false" aria-label="Play background music" title="Play background music">
-        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <span>Music</span>
-      </button>
+      <div class="soundtrack glass">
+        <button id="music" aria-pressed="false" aria-label="Play background music" title="Play background music">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span id="track-name">Music</span>
+        </button>
+        <label class="choose-music" title="Choose background music">
+          <svg aria-hidden="true"><use href="#i-down"/></svg>
+          <select id="soundtrack" aria-label="Choose background music">
+            <option value="original">Original</option>
+            <option value="bansuri">Dawn · Bansuri</option>
+            <option value="veena">Twilight · Veena</option>
+            <option value="meditation">Meditation · Tanpura</option>
+            <option value="sarod">Moonlight · Sarod</option>
+            <option value="harmonium">Offering · Harmonium</option>
+            <option value="violin">Lotus · Carnatic Violin</option>
+          </select>
+        </label>
+      </div>
       <button id="type" class="round glass" aria-label="Reading settings" aria-haspopup="dialog" title="Reading settings">Aa</button>
       <button id="full" class="round glass" aria-label="Full screen" title="Full screen"><svg><use href="#i-expand"/></svg></button>
     </div>
@@ -104,11 +118,11 @@
       <button id="browse" class="foot-action" aria-haspopup="dialog" aria-label="All verses"><svg><use href="#i-list"/></svg><span>All verses</span></button>
       <nav aria-label="Page navigation">
         <button id="previous" class="round" title="Previous verse" aria-label="Previous verse" disabled><svg><use href="#i-left"/></svg></button>
-        <output id="count" aria-live="off"><span>01</span><b>/</b>43</output>
+        <button id="auto" aria-label="Auto-play" title="Auto-play" class="round" aria-pressed="false"><svg><use href="#i-play"/></svg></button>
         <button id="next" class="round" title="Next verse" aria-label="Next verse"><svg><use href="#i-right"/></svg></button>
       </nav>
       <div class="right">
-        <button id="auto" aria-label="Auto-turn pages" title="Auto-turn pages" class="foot-action" aria-pressed="false"><svg><use href="#i-play"/></svg><span>Auto-play</span></button>
+        <output id="count" aria-live="off"><span>01</span><b>/</b>43</output>
         <span class="divider"></span>
         <button id="save" title="Bookmark verse" aria-label="Bookmark verse" aria-pressed="false"><svg><use href="#i-bookmark"/></svg></button>
       </div>
@@ -134,7 +148,7 @@
   <details><summary>About this reading</summary>
     <p>Goswami Tulsidas’s Awadhi hymn opens with two dohas, moves through forty chaupais and ends with a final doha. The Roman text is a pronunciation guide. Spellings and recitation traditions vary.</p>
     <p>Each line has a short meaning in English and Hindi. The longer readings adapt Eshan Mahesh’s explanations from two podcast conversations. Chaupais 4, 6, 9 and 18 have separate reflections drawn from the verses. The everyday examples illustrate these ideas in our own words. The hymn expresses devotional beliefs.</p>
-    <p>Use the arrow keys or swipe to turn pages. Tap a line to highlight its meaning, or press M to read both. Bookmarks and settings stay in this browser.</p>
+    <p>Use the arrow keys or swipe to turn pages. The central play button turns pages automatically. Use the arrow beside Music to choose a soundtrack and the wave button to pause it. Tap a line to highlight its meaning, or press M to read both. Bookmarks and settings stay in this browser.</p>
     <p>Illustrations created with AI. Original instrumental music. A Mini by Vaibhav Bodana.</p>
   </details>
 </dialog>

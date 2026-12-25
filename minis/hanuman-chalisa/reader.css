@@ -44,7 +44,7 @@ h1 span{display:block;color:var(--gold);font:600 clamp(9px,.72vw,13px)/1.1 var(-
 .tools{gap:12px}
 .round{border-radius:50%;width:46px;height:46px}
 .glass{color:#fff6e4;border:1px solid #ffedc95c;background:#04101fad;backdrop-filter:blur(15px);box-shadow:0 2px 12px #06112512}
-#music{border-radius:99px;padding:0 19px;height:46px;font-size:14px}
+#music{border-radius:99px;font-size:14px}
 .wave{display:flex;gap:2.5px;align-items:center;height:22px}
 .wave i{height:6px;width:2px;background:var(--gold);border-radius:3px}
 .wave i:nth-child(2){height:14px;animation-delay:-.45s}
@@ -90,8 +90,7 @@ footer{padding:0 0 max(env(safe-area-inset-bottom),clamp(20px,3.7vh,60px))}
 .foot-action svg,#save svg{color:var(--gold)}
 .right{justify-self:end;gap:20px}
 .divider{width:1px;height:18px;background:#ffffff45}
-#auto svg{border:1px solid #f9d8a796;padding:3px;border-radius:50%;width:24px;height:24px}
-#auto[aria-pressed=true],#save[aria-pressed=true]{color:var(--gold)}
+#save[aria-pressed=true]{color:var(--gold)}
 #save[aria-pressed=true] svg{fill:var(--gold)}
 nav{gap:24px}
 nav .round{width:50px;height:50px;color:var(--gold);border:1px solid #efd3a978;background:#0b172688}
@@ -186,14 +185,12 @@ details p{margin-top:12px}
  h1{font-size:clamp(21px,5.45vw,32px)}
  h1 span{font-size:8px;letter-spacing:.27em;margin-top:5px}
  .tools{gap:7px}
- #music,.round{height:40px;width:40px;padding:0}
- #music>span:last-child{display:none}
+ .round{height:40px;width:40px;padding:0}
  #type{font-size:20px}
  #scenery{background:#061323}
  #paintings{height:var(--art);top:calc(max(18px,env(safe-area-inset-top)) + 30px + var(--nav-height));transform-origin:75% 45%}
  .painting{object-position:91% 16%;mask-image:linear-gradient(transparent,#000 12%,#000 73%,transparent 100%)}
- body[data-art=prayer] .painting,body[data-art=guardian] .painting{object-position:97% 20%}
- body[data-art=meeting] .painting,body[data-art=family] .painting{object-position:88% 20%}
+ body[data-art=prayer] .painting{object-position:97% 20%}
  body #scenery #shade{background:linear-gradient(0deg,#061323a6,#06132322 44%,transparent 66%)}
  #page{padding:calc(var(--art) - 10px) 0 22px;align-items:center;justify-content:center}
  #leaf,body.expanded #leaf{margin:0;text-align:center;width:100%}
@@ -224,7 +221,6 @@ details p{margin-top:12px}
  footer{padding-bottom:max(14px,env(safe-area-inset-bottom))}
  #track{height:30px}
  #browse svg{width:24px;height:24px}
- #auto svg{width:22px;height:22px}
 }
 @media(max-width:540px){
  dialog{padding:19px}
@@ -239,7 +235,7 @@ details p{margin-top:12px}
  .identity img{width:29px}
  h1{font-size:19px}
  h1 span{font-size:7px}
- #music,.tools button{width:35px;height:35px}
+ .tools button{width:35px;height:35px}
  .tools{gap:5px}
  .row{flex-wrap:wrap;padding-block:8px}
  nav{gap:8px}
@@ -252,7 +248,7 @@ details p{margin-top:12px}
  .identity img{width:34px}
  h1{font-size:21px}h1 span{font-size:8px;margin-top:3px}
  header{padding-top:max(12px,env(safe-area-inset-top))}
- #music,.round,nav .round{height:37px}
+ .round,nav .round{height:37px}
  .round,nav .round{width:37px}
  #leaf{margin-left:1vw}
  #page{padding:14px 0}
@@ -291,8 +287,6 @@ body.still *{animation:none!important;transition:none!important}
 @media(max-width:939px){
  .site-nav a{padding:0 10px;font-size:13px;min-height:36px;gap:5px}
  .site-nav svg{width:15px;height:15px}
- #music{width:40px;padding:0}
- #music>span:last-child{display:none}
 }
 @media(max-width:720px) and (orientation:landscape){
  .site-nav svg{display:none}
@@ -306,7 +300,6 @@ body.still *{animation:none!important;transition:none!important}
  .site-nav{grid-column:1/-1;grid-row:2;justify-self:center}
 }
 @media(max-width:375px){
- #music{width:35px}
  .site-nav a{padding:0 8px;font-size:12px}
 }
 @media(max-width:364px){
@@ -317,3 +310,64 @@ body.still *{animation:none!important;transition:none!important}
 #leaf [role=button]{cursor:pointer;transition:color .24s}
 #leaf .lit{color:#ffce78}
 @media(hover:hover){#leaf [role=button]:hover{color:#ffd994}}
+
+/* Split music control. The native picker stays keyboard and touch accessible. */
+.soundtrack{display:flex;align-items:stretch;border-radius:40px}
+.soundtrack:focus-within,.soundtrack:has(#music[aria-pressed=true]){border-color:var(--gold)}
+.soundtrack #music{padding:0 12px 0 16px;height:44px}
+.choose-music{position:relative;width:36px;display:grid;place-items:center;color:var(--gold)}
+.choose-music::before{content:"";height:18px;width:1px;background:var(--line);position:absolute;left:0}
+.choose-music svg{width:17px;height:17px}
+#soundtrack{opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0;border:0}
+#auto{background:linear-gradient(145deg,#ffdfa3,#edb962);border-color:#ffde99;color:#071526;box-shadow:0 0 20px #ffb34526}
+#auto svg{width:24px;height:24px}
+#auto:not(:disabled):hover{color:#071526;background:#ffe3af}
+#save{min-width:32px}
+@media(max-width:939px),(max-aspect-ratio:1/1){
+ #track-name{display:none}
+ .soundtrack #music{padding:0;width:38px;height:38px}
+ .choose-music{width:30px}
+}
+@media(max-width:540px){
+ .bottom nav{gap:8px}
+ .right{gap:2px}
+ #count{gap:4px;min-width:48px;font-size:12px}
+ #count span{font-size:15px}
+ .tools{gap:5px}
+}
+@media(max-width:375px){
+ .soundtrack #music{width:32px;height:33px}
+ .choose-music{width:26px}
+ .bottom nav{gap:5px}
+ .bottom nav .round{width:39px;height:39px}
+}
+@media(max-width:351px){
+ .identity img{display:none}
+ #count{font-size:11px;min-width:40px;gap:2px}
+ #count span{font-size:13px}
+}
+
+@media(min-aspect-ratio:7/5){
+ .painting{top:8%;height:92%;object-position:78% 6%;mask-image:linear-gradient(transparent,#000 9%),linear-gradient(to right,transparent,#000 22%);mask-composite:intersect}
+}
+@media(max-aspect-ratio:1/1){
+ :root{--art:clamp(152px,min(50dvh,100dvh - 516px,92vw),610px)}
+ .extras{gap:12px;margin-top:18px}
+ #page{padding-bottom:12px}
+}
+@media(max-width:410px){
+ .identity img{width:29px}
+ .identity{gap:5px}
+ h1{font-size:clamp(17px,4.85vw,20px)}
+ h1 span{font-size:7px}
+}
+@media(max-width:440px) and (max-aspect-ratio:1/1){
+ .extras{gap:8px}
+ #meaning{padding:0 11px;gap:7px;font-size:12px}
+}
+@media(max-height:730px) and (max-aspect-ratio:1/1){
+ .dev{margin-top:12px}
+ .roman{margin-top:6px}
+ .extras{margin-top:12px}
+ #page{padding-bottom:6px}
+}

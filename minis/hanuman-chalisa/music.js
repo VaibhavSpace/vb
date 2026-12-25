@@ -1,7 +1,9 @@
 // Original slow pentatonic score. The drone, plucked strings, flute and room are
-// synthesised on demand. No audio files, streaming services or autoplay needed.
+// synthesised on demand. Recorded pieces stream only on selection.
 const score = (() => {
   let ctx, bus, space, out, playing = false, loop, next, beat = 0, fadeOut;
+  let current = 'original', generation = 0;
+  const recordings = new Map();
   const step = 1.25;
   const melody = [
     [0,0,2.1],[3,2,1.1],[4,4,2.6],[7,7,1.8],[9,4,1.4],[11,2,2.9],
@@ -14,6 +16,7 @@ const score = (() => {
     bus = ctx.createGain();
     out = ctx.createGain();
     out.gain.value = 0;
+    // The live score and each recording have separate gain controls for crossfades.
     const soft = ctx.createBiquadFilter();
     soft.type = 'lowpass'; soft.frequency.value = 2800;
     bus.connect(soft).connect(out).connect(ctx.destination);
@@ -66,8 +69,41 @@ const score = (() => {
       o.start(t);o.stop(t+duration+.03);
     });
   }
+  // A slower live meditation for four gently overlapping drone strings.
+  function tanpura(t, position) {
+    const string = position % 4;
+    const hz = [165,220,220.25,110][string];
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = [-.18,-.05,.08,.18][string];
+    pan.connect(bus);
+    const voice = ctx.createGain();
+    voice.connect(pan);
+    const level = [.065,.053,.052,.07][string];
+    voice.gain.setValueAtTime(0,t);
+    voice.gain.linearRampToValueAtTime(level,t+.09);
+    voice.gain.exponentialRampToValueAtTime(.00002,t+9);
+    [1,.48,.33,.19,.13,.08,.045,.028,.015].forEach((amplitude,i) => {
+      const tone = ctx.createOscillator(), partial = ctx.createGain();
+      const center = hz*(i+1);
+      tone.frequency.setValueAtTime(center*1.004,t);
+      tone.frequency.exponentialRampToValueAtTime(center,t+.35);
+      partial.gain.setValueAtTime(amplitude,t);
+      partial.gain.exponentialRampToValueAtTime(amplitude/(1+i),t+4);
+      tone.connect(partial).connect(voice);
+      tone.start(t);
+      tone.stop(t+9.1);
+    });
+    if (position % 24 === 0) note(t+.24,position % 48 ? 660 : 440,10,.027,'bell');
+  }
   function queue(){
+    // Skip missed scheduling windows after a background tab wakes up.
+    if (next < ctx.currentTime - .55) next = ctx.currentTime+.05;
     while(next<ctx.currentTime+.55){
+      if (current === 'meditation') {
+        tanpura(next,beat);
+        next += [1.63,1.33,1.48,2.38][beat++ % 4];
+        continue;
+      }
       const pos=beat%64;
       if(beat%2===0)note(next,[165,220,220.25,110][beat/2%4],6.8,.072,'string');
       if(beat%16===0)note(next,beat%32===0?660:440,8,.037,'bell');
@@ -76,24 +112,61 @@ const score = (() => {
       next+=step;beat++;
     }
   }
-  function volume(value){
-    if(out) out.gain.setTargetAtTime(playing ? Number(value)*.01 : 0,ctx.currentTime,.14);
+  function recording(name) {
+    if (!recordings.has(name)) {
+      const audio = new Audio('audio/'+name+'.mp3');
+      audio.loop = true;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
+      recordings.set(name,{audio,gain});
+    }
+    return recordings.get(name);
   }
-  async function toggle(value){
-    if(!ctx) connect();
+  function volume(value) {
+    if (!ctx) return;
+    const target = playing ? Number(value)*.01 : 0;
+    out.gain.setTargetAtTime(recordings.has(current) ? 0 : target,ctx.currentTime,.11);
+    recordings.forEach(({gain},name) => {
+      gain.gain.setTargetAtTime(name === current ? target : 0,ctx.currentTime,.11);
+    });
+  }
+  async function set(name,value,play) {
+    if (!ctx) connect();
+    const ticket = ++generation;
+    const file = name !== 'original' && name !== 'meditation';
     clearTimeout(fadeOut);
+    if (play) {
+      // Start from the interaction itself so mobile playback is permitted.
+      const resume = ctx.resume();
+      const stream = file ? recording(name).audio.play() : undefined;
+      try {
+        await Promise.all([resume,stream]);
+      } catch (error) {
+        if (generation !== ticket) return;
+        if (file) recordings.get(name).audio.pause();
+        if (!playing) ctx.suspend();
+        throw error;
+      }
+      if (generation !== ticket) return;
+    }
     clearInterval(loop);
-    if(!playing) {
-      await ctx.resume();
-      playing=true;
-      if(!next || next<ctx.currentTime) next=ctx.currentTime+.05;
-      queue();loop=setInterval(queue,250);
-    } else {
-      playing=false;
-      fadeOut=setTimeout(()=>ctx.suspend(),700);
+    if (current !== name) { next = 0; beat = 0; }
+    current = name;
+    playing = play;
+    if (playing && !file) {
+      if (!next || next<ctx.currentTime) next=ctx.currentTime+.05;
+      queue();
+      loop=setInterval(queue,250);
     }
     volume(value);
+    fadeOut=setTimeout(()=>{
+      recordings.forEach(({audio},key) => {
+        if (!playing || key !== current) audio.pause();
+      });
+      if (!playing) ctx.suspend();
+    },650);
     return playing;
   }
-  return {toggle,volume};
+  return {set,volume};
 })();
