@@ -1,0 +1,13 @@
+# macOS metadata on external drives
+._*
+
+# macOS metadata
+.DS_Store
+._*
+
+# Original generated artwork
+/generated_images/
+
+# Icons already embedded in CSS
+/assets/letterboxd-dark.webp
+/assets/letterboxd-light.webp

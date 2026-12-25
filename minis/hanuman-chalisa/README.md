@@ -12,5 +12,6 @@ Publish the complete Mini directory, including both `art/` and `audio/`. No buil
 
 - Each page number corresponds to a file from `art/01.webp` through `art/43.webp`. Pages 1 and 2 are the opening dohas, pages 3 to 42 are the chaupais and page 43 is the closing doha.
 - The 3840 × 2160 paintings are upscaled from AI-generated illustrations. Each has a 1600 × 900 version under `art/standard/`. If one size fails, only the other size of that same scene can appear.
-- Run `node check-art.cjs` in this directory to verify the 43 verse assignments, file sizes, dimensions and duplicates. Before committing, stage the entire Mini including the new folders and run `node check-art.cjs --staged` to verify the Git index.
+- Run `node check-art.cjs --stage` in this directory to check and stage all 86 WebP files and five MP3s. The command checks the staged copies again. It leaves the commit and push to you. Selecting only modified files in Gitfox skips untracked artwork and recordings.
+- To check without staging, use `node check-art.cjs` for local files or `node check-art.cjs --staged` for the Git index.
 - `music.js` plays the original score and Tanpura Meditation with Web Audio. Five instrumental loops load on demand from `audio/`. They are Dawn (bansuri), Twilight (veena), Moonlight (sarod), Offering (harmonium) and Lotus (Carnatic violin).
