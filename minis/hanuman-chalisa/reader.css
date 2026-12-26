@@ -268,7 +268,9 @@ details p{margin-top:12px}
 }
 @media(prefers-reduced-motion:no-preference){
  @view-transition{navigation:auto}
- ::view-transition-group(root){animation-duration:.38s}
+ ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){
+   animation-duration:1.4s;animation-timing-function:ease-in-out
+ }
 }
 @media(prefers-reduced-motion:reduce){
  *,*::after,*::before{transition:none!important;animation:none!important}

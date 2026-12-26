@@ -44,8 +44,23 @@ window.pageTurn = (() => {
     source.start();
   }
 
-  // The reader is a separate document. Let the cue finish before unloading it.
-  let departure;
+  // Match the reader's two phases when native view transitions aren't available.
+  const exitMs = 480, enterMs = 920;
+  function fadeOut(element) {
+    return element.animate([{opacity:0,transform:'translateY(-6px)'}],
+      {duration:exitMs,easing:'ease-in-out',fill:'forwards'});
+  }
+  function fadeIn(element) {
+    return element.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],
+      {duration:enterMs,easing:'cubic-bezier(.25,.1,.25,1)'});
+  }
+
+  // Crossing into or out of the reader loads a new document.
+  const panel = document.querySelector('.page, #reader');
+  const needsFade = () => !reduced.matches && !('onpagereveal' in window) && panel?.animate;
+  let departure, leaving;
+  if (needsFade() && document.referrer?.startsWith(location.origin + '/') &&
+      performance.getEntriesByType('navigation')[0]?.type !== 'reload') fadeIn(panel);
   document.addEventListener('click', event => {
     const link = event.target.closest('a[data-reader], .site-nav a, a.back');
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
@@ -54,20 +69,21 @@ window.pageTurn = (() => {
     event.preventDefault();
     if (departure) return;
     play();
-    if (!reduced.matches) {
-      document.body.animate?.([{opacity:1}, {opacity:.8}, {opacity:1}], {duration:400, easing:'ease-in-out'});
-    }
+    if (needsFade()) leaving = fadeOut(panel);
     departure = setTimeout(() => {
       departure = null;
       location.assign(link.href);
-    }, 180);
+    }, leaving ? exitMs : 180);
   });
   window.addEventListener('pagehide', () => {
     clearTimeout(departure);
     departure = null;
+    leaving?.cancel();
+    leaving = null;
   });
   window.addEventListener('pageshow', event => {
+    if (event.persisted && needsFade()) fadeIn(panel);
     if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') play();
   });
-  return {prepare, play};
+  return {prepare, play, fadeOut, fadeIn, exitMs, enterMs};
 })();

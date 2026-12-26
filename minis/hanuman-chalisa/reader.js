@@ -21,7 +21,8 @@
   }
   let index = fromLink(), open = false, timer, auto = false, bookmarked = false;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const turnMs = 1400, exitMs = 480;
+  const {exitMs = 480, enterMs = 920} = window.pageTurn || {};
+  const turnMs = exitMs + enterMs;
   $('paintings').style.setProperty('--turn-time', turnMs + 'ms');
   let fade, pageAnimation, activeArt, imageTicket = 0, turnTicket = 0;
   const pressed = (node, active) => node.setAttribute('aria-pressed', String(active));
@@ -207,7 +208,7 @@
       pageAnimation = leaf.animate([
         {transform:'translateX(' + dir * 10 + 'px)',opacity:0},
         {transform:'none',opacity:1}
-      ], {duration:turnMs - exitMs, easing:'cubic-bezier(.25,.1,.25,1)'});
+      ], {duration:enterMs, easing:'cubic-bezier(.25,.1,.25,1)'});
     }
     if (window.scrollY > 0) {
       const top = open ? Math.max(0, leaf.getBoundingClientRect().top + scrollY - 28) : 0;
@@ -285,15 +286,20 @@
     title($('music'),(on ? 'Pause' : 'Play') + ' background music · ' + label);
   }
   musicLabel(false);
-  async function playMusic(name,on) {
+  let waitingForGesture = false;
+  async function playMusic(name,on,automatic = false) {
+    // A browser may leave AudioContext.resume() pending until a user gesture.
+    waitingForGesture = automatic;
     if (on && !state.volume) { state.volume = 45; $('volume').value = 45; }
     try {
       const playing = await score.set(name,state.volume,on);
       if (playing === undefined) return;
+      waitingForGesture = false;
       state.soundtrack = name;
       musicLabel(playing);
-      write();
+      if (!automatic) write();
     } catch (error) {
+      if (automatic) return;
       // Some browsers require a direct tap even after a native menu selection.
       if (error.name === 'NotAllowedError' && $('music').getAttribute('aria-pressed') !== 'true') {
         state.soundtrack = name;
@@ -308,6 +314,20 @@
   }
   $('music').onclick = () => playMusic(state.soundtrack,$('music').getAttribute('aria-pressed') !== 'true');
   $('soundtrack').onchange = e => playMusic(e.target.value,true);
+  function unlockMusic(event) {
+    if (!waitingForGesture || !state.volume || event.isTrusted === false ||
+        event.target.closest?.('.soundtrack, .site-nav, a, .donation')) return;
+    if (event.type === 'keydown' && (event.metaKey || event.ctrlKey || event.altKey ||
+        ['Tab','Shift','Escape'].includes(event.key))) return;
+    playMusic(state.soundtrack,true);
+  }
+  document.addEventListener('click',unlockMusic);
+  document.addEventListener('touchend',unlockMusic,{passive:true});
+  document.addEventListener('keydown',unlockMusic);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && state.volume && (waitingForGesture || $('music').getAttribute('aria-pressed') === 'true'))
+      playMusic(state.soundtrack,true,true);
+  });
   $('auto').onclick = () => {
     if (!auto) window.pageTurn?.prepare();
     setAuto(!auto);
@@ -404,4 +424,5 @@
   showArt(index);
   renderControls(false);
   renderVerse();
+  if (state.volume > 0) playMusic(state.soundtrack,true,true);
 })();

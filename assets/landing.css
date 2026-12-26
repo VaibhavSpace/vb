@@ -302,16 +302,18 @@ footer{margin-top:12px}
 /* Use the full viewport only when crossing the reader's document boundary. */
 @media (prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}
-  ::view-transition-group(root){animation-duration:.38s}
+  ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){
+    animation-duration:1.4s;animation-timing-function:ease-in-out
+  }
   :root.swapping{view-transition-name:none}
   ::view-transition{pointer-events:none}
   .swapping .page{view-transition-name:site-page}
-  ::view-transition-group(site-page){animation-duration:.46s;animation-timing-function:cubic-bezier(.33,0,.18,1)}
+  ::view-transition-group(site-page){animation-duration:1.4s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
   ::view-transition-old(site-page),::view-transition-new(site-page){height:auto;mix-blend-mode:plus-lighter}
-  ::view-transition-old(site-page){animation:leave-page .42s ease-in-out both}
-  ::view-transition-new(site-page){animation:enter-page .42s ease-in-out both}
-  @keyframes leave-page{to{opacity:0}}
-  @keyframes enter-page{from{opacity:0;transform:translateY(4px)}}
+  ::view-transition-old(site-page){animation:leave-page .48s ease-in-out both}
+  ::view-transition-new(site-page){animation:enter-page .92s cubic-bezier(.25,.1,.25,1) .48s both}
+  @keyframes leave-page{to{opacity:0;transform:translateY(-6px)}}
+  @keyframes enter-page{from{opacity:0;transform:translateY(10px)}}
 }
 @media(max-width:380px){.page-links{column-gap:.75rem}}
 @media(max-width:340px){.page-links svg{display:none}}

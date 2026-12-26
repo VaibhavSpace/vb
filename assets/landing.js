@@ -2387,17 +2387,18 @@ loadVisits().catch(()=>{});
     }
     if (id !== revision) return;
     if (current === next.main) {
+      fade?.cancel();
       window.scrollTo({top:0, behavior:motion.matches?'instant':'smooth'});
       return;
     }
     transition?.skipTransition();
     fade?.cancel();
+    window.pageTurn?.play();
     function swap() {
       if (id !== revision) return;
       if (push) history.pushState(null, '', url);
       current.replaceWith(next.main);
       current = next.main;
-      window.pageTurn?.play();
       document.title = next.title;
       description.content = next.description || next.title;
       if (current.matches('.home-content') && !next.ready) {
@@ -2422,16 +2423,14 @@ loadVisits().catch(()=>{});
       });
       return;
     }
-    if (!page.animate) return swap();
-    fade = page.animate([{opacity:1},{opacity:0}],
-      {duration:135, easing:'ease-in',fill:'forwards'});
+    if (!page.animate || !window.pageTurn?.fadeOut) return swap();
+    fade = window.pageTurn.fadeOut(page);
     const outgoing = fade;
     await outgoing.finished.catch(()=>{});
     outgoing.cancel();
     if (id !== revision) return;
     swap();
-    fade = page.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
-      {duration:320,easing:'cubic-bezier(.22,.68,.16,1)'});
+    fade = window.pageTurn.fadeIn(page);
   }
 
   const initial = route(location.href.split('#')[0]);
