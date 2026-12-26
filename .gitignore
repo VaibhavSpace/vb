@@ -8,6 +8,10 @@
 # Original generated artwork
 /generated_images/
 
+# Local shop originals. The site uses optimized copies in shop/images.
+/p1/*.png
+/p2/*.png
+
 # Icons already embedded in CSS
 /assets/letterboxd-dark.webp
 /assets/letterboxd-light.webp

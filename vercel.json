@@ -4,6 +4,7 @@
   "redirects": [
     { "source": "/thoughts", "destination": "/thoughts/", "permanent": true },
     { "source": "/minis", "destination": "/minis/", "permanent": true },
+    { "source": "/shop", "destination": "/shop/", "permanent": true },
     { "source": "/minis/hanuman-chalisa", "destination": "/minis/hanuman-chalisa/", "permanent": true }
   ]
 }

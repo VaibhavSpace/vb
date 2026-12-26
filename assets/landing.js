@@ -1,4 +1,7 @@
 function initHome() {
+  const quoteBox = document.querySelector('.quote-box');
+  if (quoteBox) initQuotes(quoteBox);
+
   (() => {
     const page = document.querySelector('.page');
     const root = document.documentElement;
@@ -68,6 +71,97 @@ function initHome() {
       panel.toggleAttribute('inert', !open);
     });
   }
+}
+
+function initQuotes(box) {
+  const entries = box.querySelectorAll('.quote-entry');
+  const cloud = box.querySelector('.quote-cloud');
+  const hint = box.querySelector('.quote-hint');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0, revision = 0;
+
+  // Measure the typeset lines without breaking the words, kerning or rainbow gradient.
+  function letters(entry, bounds) {
+    const text = entry.querySelector('.quote-words').firstChild;
+    const range = document.createRange();
+    const result = [];
+    for (let i = 0; i < text.length; i++) {
+      if (/\s/.test(text.data[i])) continue;
+      range.setStart(text, i);
+      range.setEnd(text, i + 1);
+      const rect = range.getBoundingClientRect();
+      result.push({char:text.data[i], x:rect.left + rect.width / 2 - bounds.left,
+        y:rect.top + rect.height / 2 - bounds.top});
+    }
+    return result;
+  }
+
+  // Shuffle a loose grid so the letters spread across the box without clumping.
+  function scatter(count, bounds) {
+    const cols = Math.max(1, Math.round(Math.sqrt(count * bounds.width / bounds.height)));
+    const rows = Math.ceil(count / cols);
+    const jitter = () => .3 + Math.random() * .4;
+    const points = Array.from({length:count}, (_, i) => ({
+      x:(i % cols + jitter()) / cols,
+      y:(Math.floor(i / cols) + jitter()) / rows,
+      tilt:Math.random() * 140 - 70
+    }));
+    for (let i = count - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [points[i], points[j]] = [points[j], points[i]];
+    }
+    return points;
+  }
+
+  let points;
+  box.addEventListener('click', () => {
+    const turn = ++revision;
+    const spreading = !box.hasAttribute('data-scattered');
+    const bounds = cloud.getBoundingClientRect();
+    if (!spreading) index = (index + 1) % entries.length;
+    const entry = entries[index];
+    const glyphs = letters(entry, bounds);
+    if (spreading) points = scatter(glyphs.length, bounds);
+    box.toggleAttribute('data-scattered', spreading);
+    hint.textContent = spreading ? 'Reveal next quote' : 'Scatter letters';
+    entry.setAttribute('aria-hidden', 'true');
+    // Surplus letters fade as they settle, and longer quotes grow from the same points.
+    const tiles = Array.from({length:Math.max(glyphs.length, points.length)}, (_, i) => {
+      const point = points[i % points.length];
+      const tile = document.createElement('span');
+      tile.textContent = glyphs[i]?.char ?? cloud.children[i].textContent;
+      tile.style.left = point.x * 100 + '%';
+      tile.style.top = point.y * 100 + '%';
+      tile.style.setProperty('--tilt', point.tilt + 'deg');
+      tile.style.setProperty('--hue', point.x * 360);
+      return tile;
+    });
+    cloud.replaceChildren(...tiles);
+    function reveal() {
+      if (turn !== revision) return;
+      cloud.replaceChildren();
+      entry.removeAttribute('aria-hidden');
+    }
+    if (motion.matches || !cloud.animate) {
+      if (!spreading) reveal();
+      return;
+    }
+    const flights = tiles.map((tile, i) => {
+      const point = points[i % points.length];
+      const glyph = glyphs[i % glyphs.length];
+      const dx = glyph.x - point.x * bounds.width;
+      const dy = glyph.y - point.y * bounds.height;
+      return tile.animate([
+        {transform:'translate(' + dx + 'px,' + dy + 'px) rotate(0deg)', opacity:i < glyphs.length ? 1 : 0},
+        {transform:'translate(0,0) rotate(' + point.tilt + 'deg)', opacity:i < points.length ? .8 : 0}
+      ], {
+        duration:spreading ? 480 : 560, delay:Math.random() * 140,
+        direction:spreading ? 'normal' : 'reverse', fill:spreading ? 'backwards' : 'both',
+        easing:'cubic-bezier(.4,0,.2,1)'
+      }).finished;
+    });
+    Promise.allSettled(flights).then(() => { if (!spreading) reveal(); });
+  });
 }
 
 (() => {
@@ -291,6 +385,12 @@ loadVisits().catch(()=>{});
   });
   document.addEventListener('click',event=>{
     if(!event.target.closest?.('a,button,select,[role="button"]')||!start())return;
+    const quote = event.target.closest('.quote-box');
+    if (quote) {
+      if (quote.hasAttribute('data-scattered')) pip(400,820,0,.18,.021);
+      else pip(700,270,0,.14,.018);
+      return;
+    }
     pip(620,430,0,.038,.026);
   },true);
   document.addEventListener('change',e=>{if(e.target.matches?.('#sky-nav select')&&start())pip(550,680,0,.042,.023);});
@@ -2213,13 +2313,38 @@ loadVisits().catch(()=>{});
 
   function route(url) {
     const destination = new URL(url);
-    if (['#thoughts','#minis','#home'].includes(destination.hash)) {
+    if (['#thoughts','#minis','#shop','#home'].includes(destination.hash)) {
       const name = destination.hash.slice(1);
       return new URL(name === 'home' ? './' : name + '/', site);
     }
     // Use the same directory URLs for links, page caching and browser history.
     destination.pathname = destination.pathname.replace(/\/index\.html$/, '/');
     return destination;
+  }
+
+  function initGallery(gallery) {
+    const images = gallery.querySelector('.product-images');
+    const controls = gallery.querySelector('.gallery-controls');
+    const [previous, next] = controls.querySelectorAll('button');
+    const counter = controls.querySelector('output');
+    const count = images.children.length;
+    if (count < 2) return;
+
+    function index() {
+      return Math.max(0, Math.min(count - 1, Math.round(images.scrollLeft / images.clientWidth)));
+    }
+    function step(direction) {
+      const target = (index() + direction + count) % count;
+      images.scrollTo({left:target * images.clientWidth});
+    }
+    previous.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    images.addEventListener('scroll', () => {
+      if (!images.clientWidth) return;
+      const label = (index() + 1) + ' / ' + count;
+      if (counter.value !== label) counter.value = label;
+    });
+    controls.hidden = false;
   }
 
   function prepare(doc, url) {
@@ -2230,6 +2355,7 @@ loadVisits().catch(()=>{});
       const attr = node.tagName === 'IMG' ? 'src' : 'href';
       node.setAttribute(attr, new URL(node.getAttribute(attr), url).href);
     }
+    main.querySelectorAll('.product-gallery').forEach(initGallery);
     const entry = {main, title:doc.title, description:doc.querySelector('meta[name="description"]')?.content};
     pages.set(url.pathname, entry);
     return entry;
@@ -2251,6 +2377,7 @@ loadVisits().catch(()=>{});
 
   async function navigate(url, push) {
     const id = ++revision;
+    if (push && pages.get(url.pathname)?.main !== current) window.pageTurn?.prepare();
     let next;
     try {
       next = await load(url);
@@ -2259,17 +2386,18 @@ loadVisits().catch(()=>{});
       return;
     }
     if (id !== revision) return;
-    transition?.skipTransition();
-    fade?.cancel();
     if (current === next.main) {
       window.scrollTo({top:0, behavior:motion.matches?'instant':'smooth'});
       return;
     }
+    transition?.skipTransition();
+    fade?.cancel();
     function swap() {
       if (id !== revision) return;
       if (push) history.pushState(null, '', url);
       current.replaceWith(next.main);
       current = next.main;
+      window.pageTurn?.play();
       document.title = next.title;
       description.content = next.description || next.title;
       if (current.matches('.home-content') && !next.ready) {
@@ -2284,18 +2412,26 @@ loadVisits().catch(()=>{});
     }
     if (motion.matches || document.hidden) return swap();
     if (document.startViewTransition) {
+      root.classList.add('swapping');
       transition = document.startViewTransition(swap);
+      const active = transition;
+      active.finished.finally(() => {
+        if (active !== transition) return;
+        root.classList.remove('swapping');
+        transition = null;
+      });
       return;
     }
     if (!page.animate) return swap();
-    fade = current.animate([{opacity:1},{opacity:0,transform:'translateY(-4px)'}],
-      {duration:155, easing:'ease-in',fill:'forwards'});
-    await fade.finished.catch(()=>{});
+    fade = page.animate([{opacity:1},{opacity:0}],
+      {duration:135, easing:'ease-in',fill:'forwards'});
+    const outgoing = fade;
+    await outgoing.finished.catch(()=>{});
+    outgoing.cancel();
     if (id !== revision) return;
-    fade.cancel();
     swap();
-    fade = current.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
-      {duration:345,easing:'cubic-bezier(.22,.68,.22,1)'});
+    fade = page.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
+      {duration:320,easing:'cubic-bezier(.22,.68,.16,1)'});
   }
 
   const initial = route(location.href.split('#')[0]);

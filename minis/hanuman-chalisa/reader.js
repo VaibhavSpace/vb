@@ -67,8 +67,6 @@
     const ticket = ++imageTicket;
     clearTimeout(releaseArt);
     trimArt([page,page+1]);
-    paintings.get(activeArt)?.classList.remove('shown');
-    document.body.dataset.art = chalisa[page].art;
     const next = prepareArt(page,'high');
     try {
       await next.decode();
@@ -82,6 +80,7 @@
         await next.decode();
       } catch {
         if (ticket !== imageTicket) return;
+        paintings.get(activeArt)?.classList.remove('shown');
         next.remove();
         paintings.delete(page);
         notify('Illustration ' + chalisa[page].art + ' is unavailable.');
@@ -89,11 +88,14 @@
       }
     }
     if (ticket !== imageTicket) return;
+    // Keep the current scene visible until its replacement is decoded.
+    paintings.get(activeArt)?.classList.remove('shown');
+    document.body.dataset.art = chalisa[page].art;
     activeArt = page;
     next.classList.add('shown');
     if (page < last && !navigator.connection?.saveData) prepareArt(page+1,'low');
     // Allow the outgoing painting to finish its fade, then release its decoded pixels.
-    releaseArt = setTimeout(() => trimArt([page+1]), state.motion ? 1100 : 0);
+    releaseArt = setTimeout(() => trimArt([page+1]), state.motion ? 800 : 0);
   }
   let selectedLine = -1;
   function focusLine(n) {
@@ -175,11 +177,12 @@
     try { history.replaceState(null, '', '#page-' + (index + 1)); } catch {}
     render();
     pageAnimation?.cancel();
-    if (state.motion && animate && $('leaf').animate) {
+    if (animate) window.pageTurn?.play(state.volume / 100);
+    if (state.motion && animate && !matchMedia('(prefers-reduced-motion: reduce)').matches && $('leaf').animate) {
       pageAnimation = $('leaf').animate([
-        {transform:'translateX(' + dir * 16 + 'px) rotateY(' + dir * -18 + 'deg)',opacity:0},
+        {transform:'translateX(' + dir * 8 + 'px)',opacity:0},
         {transform:'none',opacity:1}
-      ],{duration:560, easing:'cubic-bezier(.2,.65,.2,1)'});
+      ],{duration:430, easing:'cubic-bezier(.22,.68,.16,1)'});
       window.dispatchEvent(new CustomEvent('pageturn', {detail:dir}));
     }
     if (window.scrollY > 0) {
@@ -282,11 +285,15 @@
   }
   $('music').onclick = () => playMusic(state.soundtrack,$('music').getAttribute('aria-pressed') !== 'true');
   $('soundtrack').onchange = e => playMusic(e.target.value,true);
-  $('auto').onclick = () => setAuto(!auto);
+  $('auto').onclick = () => {
+    if (!auto) window.pageTurn?.prepare();
+    setAuto(!auto);
+  };
   $('meaning').onclick = toggleMeaning;
   $('previous').onclick = () => go(index - 1);
   $('next').onclick = () => go(index === last ? 0 : index + 1);
   $('seek').oninput = e => go(Number(e.target.value) - 1, false);
+  $('seek').onchange = () => window.pageTurn?.play(state.volume / 100);
   $('save').onclick = () => {
     const was = state.saved.includes(index);
     state.saved = was ? state.saved.filter(n => n !== index) : state.saved.concat(index);
