@@ -6,7 +6,7 @@
   const art = document.getElementById('paintings');
   const motion = document.getElementById('motion');
   const sin = Math.sin, cos = Math.cos, pi = Math.PI, rand = Math.random;
-  let w,h,f,frame=0,time=0,prev=0,turn=0;
+  let w,h,f,frame=0,time=0,prev=0,turn=0,turnTarget=0;
   let tx=0,ty=0,camX=0,camY=0;
   const mesh=[];
   // A cupped, tapered petal with a slightly pleated top edge.
@@ -69,7 +69,8 @@
     if(now-prev<1000/32){frame=requestAnimationFrame(draw);return;}
     const dt=Math.min(.065,(now-prev)/1000);
     prev=now;time+=dt;
-    turn*=Math.exp(-2.1*dt);
+    turnTarget*=Math.exp(-2.1*dt);
+    turn+=(turnTarget-turn)*(1-Math.exp(-5*dt));
     camX+=(tx-camX)*dt*2.6;camY+=(ty-camY)*dt*2.6;
     art.style.setProperty('--px',(-camX*6-turn*4)+'px');
     art.style.setProperty('--py',-camY*5+'px');
@@ -110,7 +111,7 @@
     frame=requestAnimationFrame(draw);
   }
   addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;},{passive:true});
-  addEventListener('pageturn',e=>{turn=e.detail;});
+  addEventListener('pageturn',e=>{turnTarget=e.detail;});
   addEventListener('resize',resize);
   addEventListener('motionchange',start);
   document.addEventListener('visibilitychange',start);

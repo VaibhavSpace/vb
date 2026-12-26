@@ -20,7 +20,10 @@
     return n > 0 && n <= last + 1 ? n - 1 : 0;
   }
   let index = fromLink(), open = false, timer, auto = false, bookmarked = false;
-  let fade, pageAnimation, activeArt, imageTicket = 0;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const turnMs = 1400, exitMs = 480;
+  $('paintings').style.setProperty('--turn-time', turnMs + 'ms');
+  let fade, pageAnimation, activeArt, imageTicket = 0, turnTicket = 0;
   const pressed = (node, active) => node.setAttribute('aria-pressed', String(active));
   const title = (node, text) => { node.title = text; node.setAttribute('aria-label', text); };
   const icon = (node, name) => node.querySelector('use').setAttribute('href','#i-' + name);
@@ -42,6 +45,7 @@
     }
     const image = new Image();
     image.className = 'painting';
+    image.dataset.art = chalisa[page].art;
     image.alt = '';
     image.decoding = 'async';
     image.fetchPriority = priority;
@@ -55,9 +59,10 @@
     $('paintings').appendChild(image);
     return image;
   }
-  function trimArt(keep) {
+  function trimArt(keep, preserveFades = false) {
     for (const [page,image] of paintings) {
       if (page === activeArt || keep.includes(page)) continue;
+      if (preserveFades && image.getAnimations?.().length) continue;
       paintings.delete(page);
       image.remove();
     }
@@ -66,7 +71,7 @@
   async function showArt(page) {
     const ticket = ++imageTicket;
     clearTimeout(releaseArt);
-    trimArt([page,page+1]);
+    trimArt([page,page+1], true);
     const next = prepareArt(page,'high');
     try {
       await next.decode();
@@ -95,7 +100,7 @@
     next.classList.add('shown');
     if (page < last && !navigator.connection?.saveData) prepareArt(page+1,'low');
     // Allow the outgoing painting to finish its fade, then release its decoded pixels.
-    releaseArt = setTimeout(() => trimArt([page+1]), state.motion ? 800 : 0);
+    releaseArt = setTimeout(() => trimArt([page+1]), state.motion && !reducedMotion.matches ? turnMs + 100 : 0);
   }
   let selectedLine = -1;
   function focusLine(n) {
@@ -151,13 +156,16 @@
     $('reflection').textContent = item.notes[lang];
     focusLine(selectedLine);
   }
-  function render(){
+  function renderVerse(){
     const item = chalisa[index];
-    showArt(index);
     $('heading').textContent = label(index);
     putLines($('script'), item.lines[0]);
     putLines($('roman'), item.lines[1]);
     focusLine(-1);
+    if (open) translate();
+  }
+  function renderControls(animated){
+    $('progress').classList.toggle('turning', animated);
     $('count').firstElementChild.textContent = pad(index + 1);
     $('previous').disabled = index === 0;
     title($('next'), index === last ? 'Read again' : 'Next verse');
@@ -167,29 +175,44 @@
     $('progress').style.setProperty('--progress', (100 * index / last) + '%');
     tickNodes.forEach((tick, i) => tick.classList.toggle('read', i <= index));
     showSave();
-    if (open) translate();
     if (index === last && auto) setAuto(false);
   }
-  function go(to, animate = true) {
+  async function go(to, animate = true) {
     if (index === to || to < 0 || to > last) return;
+    const ticket = ++turnTicket;
+    const leaf = $('leaf');
+    const smooth = animate && state.motion && !reducedMotion.matches && !!leaf.animate;
     const dir = to > index ? 1 : -1;
     index = to;
     try { history.replaceState(null, '', '#page-' + (index + 1)); } catch {}
-    render();
-    pageAnimation?.cancel();
+    showArt(index);
+    renderControls(smooth);
+    schedule();
     if (animate) window.pageTurn?.play(state.volume / 100);
-    if (state.motion && animate && !matchMedia('(prefers-reduced-motion: reduce)').matches && $('leaf').animate) {
-      pageAnimation = $('leaf').animate([
-        {transform:'translateX(' + dir * 8 + 'px)',opacity:0},
-        {transform:'none',opacity:1}
-      ],{duration:430, easing:'cubic-bezier(.22,.68,.16,1)'});
+    if (smooth) {
+      // Fade from the current position, even if the previous turn is still settling.
+      const start = pageAnimation?.playState === 'running' ? getComputedStyle(leaf) : null;
+      const from = {opacity:start?.opacity ?? 1, transform:start?.transform ?? 'none'};
+      pageAnimation?.cancel();
+      pageAnimation = leaf.animate([
+        from, {transform:'translateX(' + -dir * 6 + 'px)',opacity:0}
+      ], {duration:exitMs, easing:'ease-in-out', fill:'forwards'});
       window.dispatchEvent(new CustomEvent('pageturn', {detail:dir}));
+      await pageAnimation.finished.catch(() => {});
+      if (ticket !== turnTicket) return;
+    }
+    pageAnimation?.cancel();
+    renderVerse();
+    if (smooth && state.motion && !reducedMotion.matches) {
+      pageAnimation = leaf.animate([
+        {transform:'translateX(' + dir * 10 + 'px)',opacity:0},
+        {transform:'none',opacity:1}
+      ], {duration:turnMs - exitMs, easing:'cubic-bezier(.25,.1,.25,1)'});
     }
     if (window.scrollY > 0) {
-      const top = open ? Math.max(0, $('leaf').getBoundingClientRect().top + scrollY - 28) : 0;
-      window.scrollTo({top,behavior:state.motion ? 'smooth' : 'instant'});
+      const top = open ? Math.max(0, leaf.getBoundingClientRect().top + scrollY - 28) : 0;
+      window.scrollTo({top,behavior:smooth ? 'smooth' : 'instant'});
     }
-    schedule();
   }
   function schedule() {
     clearTimeout(timer);
@@ -378,5 +401,7 @@
     start = null;
   },{passive:true});
   applySettings();
-  render();
+  showArt(index);
+  renderControls(false);
+  renderVerse();
 })();

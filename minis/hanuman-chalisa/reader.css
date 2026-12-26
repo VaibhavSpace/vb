@@ -24,8 +24,9 @@ svg{height:22px;width:22px;fill:none;stroke:currentColor;stroke-width:1.65;strok
 #scenery,#paintings,.painting,#garden,#shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #scenery{position:fixed;overflow:hidden;background:#071527;isolation:isolate}
 #paintings{isolation:isolate;transform:translate3d(var(--px,0),var(--py,0),0) scale(1.025);transform-origin:65% 35%}
-.painting{object-fit:cover;object-position:78% 12%;opacity:0;mix-blend-mode:plus-lighter;transition:opacity .75s ease-in-out;mask-image:linear-gradient(to right,transparent,#000 22%)}
+.painting{object-fit:cover;object-position:78% 12%;opacity:0;mix-blend-mode:plus-lighter;transition:opacity var(--turn-time) ease-in-out;mask-image:linear-gradient(to right,transparent,#000 22%)}
 .painting.shown{opacity:1}
+@starting-style{.painting.shown{opacity:0}}
 #shade{background:linear-gradient(0deg,#030c19f7 0%,#050d1acf 6%,#04102000 25%,transparent 82%,#040c1866),linear-gradient(90deg,#031123ad,#03122655 38%,#03122703 68%)}
 body:not([data-art="01"]) #shade{background:linear-gradient(0deg,#030c19fc,#050d1abd 8%,transparent 28%,transparent 80%,#040c1870),linear-gradient(90deg,#041020df,#031123a8 35%,#05142900 62%)}
 #reader{min-height:var(--height);position:relative;display:flex;flex-direction:column;padding:0 max(var(--edge),env(safe-area-inset-right)) 0 max(var(--edge),env(safe-area-inset-left))}
@@ -81,6 +82,9 @@ footer{padding:0 0 max(env(safe-area-inset-bottom),clamp(20px,3.7vh,60px))}
 #ticks i.read{background:var(--gold)}
 #ticks i:nth-child(10n + 3){width:5px;height:5px;border-radius:0;transform:rotate(45deg)}
 #fill{background:var(--gold);height:100%;width:var(--progress)}
+.turning #fill{transition:width .9s ease-in-out}
+.turning #jewel{transition:left .9s ease-in-out}
+.turning #ticks i{transition:background-color .9s ease-in-out}
 #jewel{left:var(--progress);width:11px;height:11px;top:50%;background:var(--gold);transform:translate(-50%,-50%) rotate(45deg);border:1px solid #ffe7af;box-shadow:0 0 16px #ffb334,0 0 5px #ffbb53}
 #seek{margin:0;inset:0;width:100%;height:100%;opacity:0;outline-offset:0}
 #track:focus-within #progress{outline:1px solid var(--gold);outline-offset:9px}
@@ -190,7 +194,7 @@ details p{margin-top:12px}
  #scenery{background:#061323}
  #paintings{height:var(--art);top:calc(max(18px,env(safe-area-inset-top)) + 30px + var(--nav-height));transform-origin:75% 45%}
  .painting{object-position:91% 16%;mask-image:linear-gradient(transparent,#000 12%,#000 73%,transparent 100%)}
- body[data-art="01"] .painting{object-position:97% 20%}
+ .painting[data-art="01"]{object-position:97% 20%}
  body #scenery #shade{background:linear-gradient(0deg,#061323a6,#06132322 44%,transparent 66%)}
  #page{padding:calc(var(--art) - 10px) 0 22px;align-items:center;justify-content:center}
  #leaf,body.expanded #leaf{margin:0;text-align:center;width:100%}
