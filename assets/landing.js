@@ -74,15 +74,37 @@ function initHome() {
 }
 
 function initQuotes(box) {
-  const entries = box.querySelectorAll('.quote-entry');
+  // Keep the long examples in the grid for sizing, but render only one active quote.
+  const examples = [...box.querySelectorAll('.quote-entry')];
+  const quotes = examples.map(example => [
+    example.querySelector('.quote-words').textContent,
+    example.querySelector('.quote-author').textContent
+  ]);
+  const collection = document.getElementById('quote-collection');
+  if (collection) quotes.push(...JSON.parse(collection.textContent));
+  const entry = examples.at(-1);
+  const words = entry.querySelector('.quote-words');
+  const author = entry.querySelector('.quote-author');
   const cloud = box.querySelector('.quote-cloud');
   const hint = box.querySelector('.quote-hint');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, revision = 0;
 
+  function shuffle(items) {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }
+  shuffle(quotes);
+  examples[0].setAttribute('aria-hidden', 'true');
+  [words.textContent, author.textContent] = quotes[index];
+  entry.removeAttribute('aria-hidden');
+
   // Measure the typeset lines without breaking the words, kerning or rainbow gradient.
-  function letters(entry, bounds) {
-    const text = entry.querySelector('.quote-words').firstChild;
+  function letters(bounds) {
+    const text = words.firstChild;
     const range = document.createRange();
     const result = [];
     for (let i = 0; i < text.length; i++) {
@@ -106,11 +128,7 @@ function initQuotes(box) {
       y:(Math.floor(i / cols) + jitter()) / rows,
       tilt:Math.random() * 140 - 70
     }));
-    for (let i = count - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [points[i], points[j]] = [points[j], points[i]];
-    }
-    return points;
+    return shuffle(points);
   }
 
   let points;
@@ -118,9 +136,11 @@ function initQuotes(box) {
     const turn = ++revision;
     const spreading = !box.hasAttribute('data-scattered');
     const bounds = cloud.getBoundingClientRect();
-    if (!spreading) index = (index + 1) % entries.length;
-    const entry = entries[index];
-    const glyphs = letters(entry, bounds);
+    if (!spreading) {
+      index = (index + 1) % quotes.length;
+      [words.textContent, author.textContent] = quotes[index];
+    }
+    const glyphs = letters(bounds);
     if (spreading) points = scatter(glyphs.length, bounds);
     box.toggleAttribute('data-scattered', spreading);
     hint.textContent = spreading ? 'Reveal next quote' : 'Scatter letters';
@@ -251,19 +271,7 @@ function initQuotes(box) {
 })();
 
 const root = document.documentElement;
-const toggle = document.querySelector('#theme');
-function updateThemeLabel() {
-  const light = root.dataset.theme === 'light';
-  toggle.title = light ? 'Switch to dark theme' : 'Switch to light theme';
-  toggle.setAttribute('aria-label', 'Switch to ' + (light ? 'dark' : 'light') + ' theme');
-  document.querySelector('meta[name="theme-color"]').content = light ? '#e9f4fa' : '#171820';
-}
-toggle.addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-  updateThemeLabel();
-});
-updateThemeLabel();
+
 const dateNode = document.querySelector('#date');
 const locationNode = document.querySelector('#location');
 const localDate = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric'});
