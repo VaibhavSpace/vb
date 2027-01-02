@@ -948,11 +948,11 @@ loadVisits().catch(()=>{});
   objectMenu.addEventListener('change',()=>{selected=objectMenu.value;describe();refresh();});
   function specialView(){return expanded&&night&&area!=='solar'&&area!=='oort'&&area!=='galaxy';}
   function limitZoom(){
-    if (!night) return 1;
+    if (!night) return isLake() && lake ? .55 : 1;
     if (area==='andromeda') return .25;
     return specialView() ? .65 : galaxyLimit;
   }
-  function maximumZoom(){return area==='andromeda' ? 6 : 1.9;}
+  function maximumZoom(){if(isLake())return 3.5;return area==='andromeda' ? 6 : 1.9;}
   function selectHit(hit){
     if(!hit)return false;
     if(hit.area && !expanded)setExpanded(true);
@@ -1803,6 +1803,134 @@ loadVisits().catch(()=>{});
     document.dispatchEvent(new CustomEvent('pond-splash',{detail:hit?.78:1}));
   }
 
+  const scenePicker=document.querySelector('#light-scenes');
+  const lakeButton=document.querySelector('#choose-lake'),pondButton=document.querySelector('#choose-pond');
+  const pondArt=[waterBed,glints,plantSprites,lotus];
+  const sceneKey='light-background';
+  function savedScene(){
+    try{return localStorage.getItem(sceneKey)==='pond'?'pond':'lake';}
+    catch{return 'lake';}
+  }
+  let lightScene=savedScene();
+  const isLake=()=>!night&&lightScene==='lake';
+  const isPond=()=>!night&&lightScene==='pond';
+  function chooseScene(name){
+    if(name===lightScene)return;
+    softenSceneChange();
+    lightScene=name;
+    try{localStorage.setItem(sceneKey,name);}catch{}
+    applyScene();
+    if(expanded)canvas.focus({preventScroll:true});
+  }
+  lakeButton.onclick=()=>chooseScene('lake');
+  pondButton.onclick=()=>chooseScene('pond');
+  window.addEventListener('pageshow',e=>{
+    if(!e.persisted)return;
+    const name=savedScene();
+    if(name!==lightScene){
+      lightScene=name;
+      if(!night)applyScene();
+    }
+  });
+
+  // Keep the site canvas as the input surface. The lake owns its own depth and reflection buffers.
+  const lakeCanvas=document.querySelector('#lake-view');
+  const aerial=document.querySelector('#lake-aerial'), guide=document.querySelector('#lake-guide');
+  const initialBearing=()=>width/height<.84?-.83:-.66;
+  const labels=[
+    ['Mallital',-290,-613],['Tallital',246,693],['Mall Road',201,-105],
+    ['Thandi Sadak',-65,93],['Naina Devi Temple',-464,-390]
+  ].map(([name,x,z])=>{
+    const node=document.createElement('span');
+    node.className='lake-label';node.textContent=name;node.hidden=true;
+    document.body.appendChild(node);
+    return {node,x,z};
+  });
+  let labelPose='';
+  function positionLabels(){
+    const pose=expanded&&isLake()&&lake&&tilt>1.05?[width,height,yaw,tilt,zoom].join('/'):'';
+    if(labelPose===pose)return;
+    labelPose=pose;
+    const placed=[];
+    for(const {node,x,z} of labels){
+      node.hidden=true;
+      if(!pose)continue;
+      const [u,v]=lake.projectLandmark(x,z);
+      const a=u*width,b=v*height;
+      if(a<57||a>width-57||b<90||(a<320&&b<(width<600?190:149))||b>height-(width<620?157:97))continue;
+      if(placed.some(([X,Y])=>Math.abs(a-X)<121&&Math.abs(b-Y)<38))continue;
+      placed.push([a,b]);node.hidden=false;node.style.left=a+'px';node.style.top=b+'px';
+    }
+  }
+  const poster=new Image();
+  let lake=null,loading=false,unavailable=false,posterPath='',lakeVersion=0;
+  function script(name){
+    return new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src=new URL(name,assetBase);s.onload=resolve;s.onerror=reject;document.head.appendChild(s);
+    });
+  }
+  function prepareLake(){
+    if(loading||unavailable||lake||!isLake())return;
+    loading=true;
+    const version=++lakeVersion;
+    // A map is optional for offline previews. Never delay the night scene for the lake.
+    const ready=window.NainiLake?Promise.resolve():
+      script('nainital-map.js?v=1').catch(()=>{}).then(()=>script('nainital.js?v=1'));
+    ready.then(()=>{
+      if(version!==lakeVersion||!isLake())return;
+      lake=window.NainiLake.create(lakeCanvas);
+      unavailable=!lake;
+    }).catch(error=>{
+      console.warn('Naini Lake preview',error);unavailable=true;
+    }).finally(()=>{
+      if(version!==lakeVersion)return;
+      loading=false;updateSceneControls();refresh();
+    });
+  }
+  function drawLake(){
+    if(lake){
+      try{
+        lake.render(width,height,yaw,tilt,zoom,time,reduced.matches);
+        lakeCanvas.hidden=false;return;
+      }catch(error){
+        console.warn('Naini Lake preview',error);
+        lake=null;unavailable=true;updateSceneControls();
+      }
+    }
+    lakeCanvas.hidden=true;
+    prepareLake();
+    const path=width/height<.84?'nainital-portrait.webp':'nainital.webp';
+    if(posterPath!==path){posterPath=path;poster.src=new URL(path,assetBase);}
+    if(!poster.naturalWidth){ctx.fillStyle='#9fc6bd';ctx.fillRect(0,0,width,height);return;}
+    const s=Math.max(width/poster.naturalWidth,height/poster.naturalHeight)*Math.max(1,zoom);
+    const w=poster.naturalWidth*s,h=poster.naturalHeight*s;
+    ctx.drawImage(poster,(width-w)*clamp(.5+(yaw-initialBearing())*.45,0,1),
+      (height-h)*clamp(.5-tilt*.5,0,1),w,h);
+  }
+  poster.addEventListener('load',()=>{if(isLake()&&!lake)refresh();});
+  lakeCanvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();lakeVersion++;lake=null;unavailable=true;loading=false;
+    lakeCanvas.hidden=true;updateSceneControls();refresh();
+  });
+  lakeCanvas.addEventListener('webglcontextrestored',()=>{unavailable=false;refresh();});
+  function splash(x,y,skim=false){
+    if(!lake?.splash(x/width,y/height))return;
+    if(skim){document.dispatchEvent(new Event('pond-skim'));return;}
+    document.dispatchEvent(new CustomEvent('pond-splash',{detail:.84}));
+    if(tilt<.36&&!reduced.matches)document.dispatchEvent(new CustomEvent('pond-swim',{detail:{x,y}}));
+  }
+  function moveLake(dx,dy){
+    goalYaw+=dx;goalTilt=clamp(goalTilt+dy,-.2,1.55);
+    if(reduced.matches){yaw=goalYaw;tilt=goalTilt;draw();}else if(!frame)refresh();
+    updateSceneControls();
+  }
+  aerial.onclick=()=>{
+    if(goalTilt>1){reset();return;}
+    goalTilt=1.54;goalYaw=0;goalZoom=width/height<.8?.68:.97;
+    if(reduced.matches){tilt=goalTilt;yaw=goalYaw;zoom=goalZoom;draw();}
+    updateSceneControls();
+  };
   function draw(){
     const dpr=canvas.width/width;ctx.setTransform(dpr,0,0,dpr,0,0);
     basis=[cos(yaw),sin(yaw),sin(tilt),cos(tilt)];
@@ -1810,7 +1938,8 @@ loadVisits().catch(()=>{});
     scale=night ? Math.min(height/570,width/(narrow?650:980))*zoom : Math.max(width/960,height/580)*zoom;
     cx=night&&!expanded&&!narrow?Math.max(width*.22,(width-570)*.43):width*.5;
     cy=height*(night?.52:.50);
-    if(night)solar();else pond();
+    if(night)solar();else if(isPond())pond();else drawLake();
+    positionLabels();
   }
   function loop(now){
     frame=0;
@@ -1822,22 +1951,33 @@ loadVisits().catch(()=>{});
     tilt += (goalTilt-tilt)*follow;
     if (reduced.matches || Math.abs(Math.log(goalZoom/zoom)) < .001) zoom=goalZoom;
     else zoom *= Math.exp(Math.log(goalZoom/zoom) * (1-Math.exp(-6.8*dt)));
+    if(isLake()){
+      if(Math.abs(yaw-goalYaw)<.0003)yaw=goalYaw;
+      if(Math.abs(tilt-goalTilt)<.0003)tilt=goalTilt;
+    }
     lastFrame=now;draw();
-    if(!reduced.matches)frame=requestAnimationFrame(throttle);
+    if(!reduced.matches&&(!isLake()||lake||goalZoom!==zoom||goalYaw!==yaw||goalTilt!==tilt))frame=requestAnimationFrame(throttle);
   }
   function throttle(now){
-    if(now-lastFrame>=(canvas.width*canvas.height>4000000?31:16))loop(now);else frame=requestAnimationFrame(throttle);
+    if(now-lastFrame>=(isLake()?(expanded?30:39):(canvas.width*canvas.height>4000000?31:16)))loop(now);else frame=requestAnimationFrame(throttle);
   }
   function refresh(){if(frame)cancelAnimationFrame(frame);frame=0;lastFrame=0;loop(performance.now());}
   function reset(){
-    yaw=goalYaw=night?-.26:.04;tilt=goalTilt=night?.43:1.13;zoom=goalZoom=expanded&&area==='oort'?oortZoom:expanded&&area==='galaxy'?galaxyLimit:1;activePlanet=null;waves=lastStroke=null;chosen=null;previousPondTime=null;
-    swimmers.forEach((s,i)=>{[s.u,s.v]=starts[i];s.target=null;s.boost=0;});
+    yaw=goalYaw=night?-.26:isPond()?.04:initialBearing();
+    tilt=goalTilt=night?.43:isPond()?1.13:.114;
+    zoom=goalZoom=expanded&&area==='oort'?oortZoom:expanded&&area==='galaxy'?galaxyLimit:1;
+    activePlanet=null;drag=null;touches.clear();
+    waves=lastStroke=null;chosen=null;previousPondTime=null;
+    if(isPond())swimmers.forEach((s,i)=>{[s.u,s.v]=starts[i];s.target=null;s.boost=0;});
+    if(isLake())lake?.reset();
     document.dispatchEvent(new Event('pond-reset'));
     menu();refresh();
   }
   function resize(){
     waves=lastStroke=null;
+    const bearing=initialBearing();
     width=Math.max(1,canvas.clientWidth);height=Math.max(1,canvas.clientHeight);
+    if(isLake()&&!expanded&&goalYaw===bearing)yaw=goalYaw=initialBearing();
     const density=Math.min(devicePixelRatio||1,3840/Math.max(width,height),Math.sqrt(3840*2160/(width*height)));
     canvas.width=Math.round(width*density);canvas.height=Math.round(height*density);refresh();
   }
@@ -1849,19 +1989,31 @@ loadVisits().catch(()=>{});
     veil.width=canvas.width; veil.height=canvas.height;
     const ink=veil.getContext('2d');
     if(!ink) return;
-    ink.drawImage(canvas,0,0);
+    if(isLake()&&lake&&!lakeCanvas.hidden){
+      // The WebGL drawing buffer can be discarded between frames.
+      lake.render(width,height,yaw,tilt,zoom,time,true);
+      ink.drawImage(lakeCanvas,0,0,veil.width,veil.height);
+    }else if(isPond()&&optics&&!opticsCanvas.hidden){
+      waterOptics();
+      ink.drawImage(opticsCanvas.hidden?canvas:opticsCanvas,0,0);
+    }else ink.drawImage(canvas,0,0);
     veilAnimation=veil.animate([{opacity:1},{opacity:0}],{duration:620,easing:'cubic-bezier(.32,0,.2,1)'});
     veilAnimation.onfinish=()=>{veil.width=veil.height=1;veilAnimation=null;};
   }
   function theme(){
     softenSceneChange();
     night=document.documentElement.dataset.theme!=='light';
+    applyScene();
+  }
+  function applyScene(){
     area='solar';selected='';
-    if(night)opticsCanvas.hidden=true;
+    if(!isLake())lakeCanvas.hidden=true;
+    if(!isPond())opticsCanvas.hidden=true;
+    if(isPond())pondArt.forEach(loadArt);
     if(night){loadArt(deepSky);loadArt(planetAtlas);updateVoyagers();}
-    explore.title = night ? 'Explore the solar system, Milky Way and Andromeda' : 'Explore pond';
+    explore.title = night ? 'Explore the solar system, Milky Way and Andromeda' : isPond() ? 'Explore pond' : 'Explore Naini Lake, Nainital';
     explore.setAttribute('aria-label', explore.title);
-    canvas.setAttribute('aria-label',night?'Explore the solar system, moons, Voyagers, Oort Cloud, Alpha Centauri, Milky Way and Andromeda. Choose a region, drag or use arrow keys to orbit. Use plus and minus to zoom.':'Turquoise lotus pond with fish, a turtle, a jellyfish and a starfish. Tap the water to call the fish, turtle and swimmer. Use the arrow keys to choose an animal and Enter to move it.');
+    canvas.setAttribute('aria-label',night?'Explore the solar system, moons, Voyagers, Oort Cloud, Alpha Centauri, Milky Way and Andromeda. Choose a region, drag or use arrow keys to orbit. Use plus and minus to zoom.':isPond()?'Turquoise lotus pond with fish, a turtle, a jellyfish and a starfish. Tap the water to call the fish, turtle and swimmer. Use the arrow keys to choose an animal and Enter to move it.':'Naini Lake in Nainital. Drag or use arrow keys to turn and rise above the lake. Zoom with plus and minus. Tap the water to make ripples.');
     document.querySelector('#galaxy-view').hidden=!night;
     reset();
   }
@@ -1871,7 +2023,8 @@ loadVisits().catch(()=>{});
     canvas.tabIndex=on?0:-1;
     if(on)canvas.focus({preventScroll:true});else explore.focus({preventScroll:true});
     if(!on&&area!=='solar'){area='solar';zoom=goalZoom=1;}
-    activePlanet=null;selected='';chosen=null;previousPondTime=null;menu();refresh();
+    activePlanet=null;selected='';chosen=null;previousPondTime=null;
+    if(isLake()&&!on)reset();else{menu();refresh();}
   }
   explore.onclick=()=>setExpanded(true);
   document.querySelector('#scene-close').onclick=()=>setExpanded(false);
@@ -1883,7 +2036,22 @@ loadVisits().catch(()=>{});
     const hints={andromeda:'Andromeda · ≈1 trillion stars · time accelerated',companions:companionHint,belt:'Main belt · illustrative orbits',comets:'Comet paths · distances compressed',
       moons:host+' · '+satellites[host].length+' moons · illustrative orbits',
       voyagers:'Heliocentric map · rings at 30, 100 and 150 AU',centauri:'Binary orbit enlarged · Proxima separation compressed'};
-    document.querySelector('#scene-hint').textContent=night?(area==='oort'?'Oort Cloud · proposed shell of icy bodies · distances compressed':specialView()?hints[area]:distant?'Milky Way · 100+ billion stars · time accelerated':'Drag to orbit · Choose a region or tap an object'):(chosen?.species.aside || 'Tap the water to call the fish, turtle and swimmer');
+    document.querySelector('#scene-hint').textContent=night?(area==='oort'?'Oort Cloud · proposed shell of icy bodies · distances compressed':specialView()?hints[area]:distant?'Milky Way · 100+ billion stars · time accelerated':'Drag to orbit · Choose a region or tap an object'):isPond()?(chosen?.species.aside || 'Tap the water to call the fish, turtle and swimmer'):lake?'Drag to look around · Tap the water':unavailable?'Naini Lake · Still view':'Naini Lake';
+    scenePicker.hidden=night||!expanded;
+    pondButton.setAttribute('aria-pressed',String(isPond()));
+    lakeButton.setAttribute('aria-pressed',String(isLake()));
+    guide.hidden=!isLake()||!expanded;
+    aerial.hidden=!isLake()||!expanded||!lake;
+    aerial.textContent=goalTilt>1?'Lake view':'Aerial view';
+    document.body.classList.toggle('lake-high',isLake()&&(goalTilt>.36||goalTilt<.045));
+    document.querySelector('#map-credit').hidden=!isLake()||expanded||!lake||!window.NainiMap?.ring;
+    if(isLake()&&expanded){
+      const geo=window.NainiMap;
+      document.querySelector('#lake-credit').textContent=[
+        geo?.ring&&lake?'© OpenStreetMap contributors':'Illustrated shoreline',
+        geo?.heights&&lake?'Mapzen terrain':'Modelled hills'
+      ].join(' · ');
+    }
     document.querySelector('#zoom-out').disabled=goalZoom<=limitZoom();
     document.querySelector('#zoom-in').disabled=goalZoom>=maximumZoom();
     document.querySelector('#galaxy-view').hidden=!night||!expanded||specialView();
@@ -1898,7 +2066,7 @@ loadVisits().catch(()=>{});
     }
     if(night && !specialView() && goalZoom < galaxyStart) loadArt(galaxyDisk);
     updateSceneControls();
-    if(reduced.matches){zoom=goalZoom;draw();}
+    if(reduced.matches){zoom=goalZoom;draw();}else if(!frame)refresh();
   }
   document.querySelector('#galaxy-view').onclick=()=>{if(night)go('galaxy');};
   document.querySelector('#zoom-in').onclick=()=>changeZoom(night?1.32:1.15);
@@ -1918,7 +2086,7 @@ loadVisits().catch(()=>{});
         return;
       }
     }
-    if(!night&&pool){
+    if(isPond()&&pool){
       waterDrop(e.clientX,e.clientY);
       lastStroke={x:e.clientX,y:e.clientY,at:e.timeStamp};
     }
@@ -1935,7 +2103,7 @@ loadVisits().catch(()=>{});
         return;
       }
     }
-    if(!drag&&!night&&pool&&e.pointerType==='mouse'&&!reduced.matches){
+    if(!drag&&isPond()&&pool&&e.pointerType==='mouse'&&!reduced.matches){
       skimWater(e,false);
       if(e.timeStamp-lastSkim>145 && Math.hypot(e.clientX-skimX,e.clientY-skimY)>15){
         document.dispatchEvent(new Event('pond-skim'));
@@ -1943,15 +2111,25 @@ loadVisits().catch(()=>{});
       }
       return;
     }
+    if(!drag&&isLake()&&lake&&e.pointerType==='mouse'&&!reduced.matches){
+      if(e.timeStamp-lastSkim>175&&Math.hypot(e.clientX-skimX,e.clientY-skimY)>22){
+        splash(e.clientX,e.clientY,true);lastSkim=e.timeStamp;skimX=e.clientX;skimY=e.clientY;
+      }
+      return;
+    }
     if(!drag||drag.id!==e.pointerId)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>4)drag.moved=true;
     if(night){goalYaw+=dx*.007;goalTilt=clamp(goalTilt+dy*.006,.09,1.46);if(reduced.matches){yaw=goalYaw;tilt=goalTilt;draw();}}
-    if(!night&&pool&&drag.moved)skimWater(e,true);
-    if(!night&&pool&&drag.moved&&e.timeStamp-(drag.splashAt??-1000)>105){
+    if(isPond()&&pool&&drag.moved)skimWater(e,true);
+    if(isPond()&&pool&&drag.moved&&e.timeStamp-(drag.splashAt??-1000)>105){
       const step=Math.hypot(e.clientX-(drag.splashX??drag.startX),e.clientY-(drag.splashY??drag.startY));
       if(step>=12){document.dispatchEvent(new CustomEvent('pond-splash',{detail:.36}));
         drag.splashAt=e.timeStamp;drag.splashX=e.clientX;drag.splashY=e.clientY;if(reduced.matches)draw();}
+    }
+    if(isLake()&&drag.moved){
+      if(expanded)moveLake(-dx*.0045/zoom,dy*.004/zoom);
+      else if(e.timeStamp-lastSkim>100){splash(e.clientX,e.clientY,true);lastSkim=e.timeStamp;}
     }
     drag.x=e.clientX;drag.y=e.clientY;
   });
@@ -1967,8 +2145,10 @@ loadVisits().catch(()=>{});
         .filter(o=>o.distance<=o.hit.r).sort((a,b)=>a.distance-b.distance)[0]?.hit;
       if(near&&(!p||specialView())&&selectHit(near)){draw();return;}
       if(!specialView()){activePlanet=p?.name||null;picked.textContent=activePlanet||'';}
-    } else {
+    } else if(isPond()){
       touchPond(e.clientX,e.clientY);
+    } else {
+      splash(e.clientX,e.clientY);
     }
     draw();
   });
@@ -1985,7 +2165,7 @@ loadVisits().catch(()=>{});
     if(e.key==='Escape')setExpanded(false);
     else if(e.key==='+'||e.key==='=')changeZoom(1.12);
     else if(e.key==='-')changeZoom(1/1.12);
-    else if(!night && e.target===canvas && ['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){
+    else if(isPond() && e.target===canvas && ['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){
       e.preventDefault();
       const index=swimmers.indexOf(chosen);
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
@@ -1997,11 +2177,18 @@ loadVisits().catch(()=>{});
       }
       draw();
     }
+    else if(isLake()&&e.target===canvas&&e.key.startsWith('Arrow')){
+      e.preventDefault();
+      moveLake(e.key==='ArrowRight'?.14:e.key==='ArrowLeft'?-.14:0,e.key==='ArrowUp'?.095:e.key==='ArrowDown'?-.095:0);
+    }else if(isLake()&&e.target===canvas&&(e.key==='Enter'||e.key===' ')){
+      e.preventDefault();splash(width*.5,height*.68);draw();
+    }
     else if(e.key.startsWith('Arrow')&&night&&e.target===canvas){e.preventDefault();if(e.key==='ArrowLeft')goalYaw-=.12;if(e.key==='ArrowRight')goalYaw+=.12;if(e.key==='ArrowUp')goalTilt=clamp(goalTilt+.08,.09,1.46);if(e.key==='ArrowDown')goalTilt=clamp(goalTilt-.08,.09,1.46);if(reduced.matches){yaw=goalYaw;tilt=goalTilt;draw();}}
   });
   new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   new ResizeObserver(resize).observe(canvas);
-  for(const img of [waterBed,glints,plantSprites,lotus,deepSky,planetAtlas,galaxyDisk]) img.addEventListener('load',refresh);
+  for(const img of pondArt) img.addEventListener('load',()=>{if(isPond())refresh();});
+  for(const img of [deepSky,planetAtlas,galaxyDisk]) img.addEventListener('load',refresh);
   reduced.addEventListener('change',refresh);document.addEventListener('visibilitychange',refresh);
   night=document.documentElement.dataset.theme!=='light';
   width=Math.max(1,canvas.clientWidth);height=Math.max(1,canvas.clientHeight);theme();resize();

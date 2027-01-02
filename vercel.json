@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "buildCommand": "npm run build",
   "redirects": [
     { "source": "/thoughts", "destination": "/thoughts/", "permanent": true },
     { "source": "/minis", "destination": "/minis/", "permanent": true },

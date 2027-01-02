@@ -235,8 +235,8 @@ footer{margin-top:12px}
 @media(prefers-reduced-motion:reduce){#travel-speech{transition:none}}
 
 #sky-filter{width:104px} #sky-filter::placeholder{color:#c2cfdf}
-#water-optics{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#water-optics[hidden],[data-theme=dark] #water-optics{display:none}
+#lake-view,#water-optics{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+:is(#lake-view,#water-optics,#light-scenes)[hidden],[data-theme=dark] :is(#lake-view,#water-optics,#light-scenes){display:none}
 .page-links{display:flex;flex-wrap:wrap;gap:0 1.1rem;align-items:center;margin:0 4px 20px;font:400 .92rem/1.5 InstrumentSerif,Georgia,serif}
 .page-links a{display:inline-flex;align-items:center;gap:.35em;min-height:36px;padding:3px 0;text-decoration:none}
 .page-links svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -374,3 +374,32 @@ footer{margin-top:12px}
 .birthday-essay .post-meta{font:700 1em/1.5 Carbon,monospace;text-transform:none;font-variant-caps:normal;text-align:center;text-align-last:center;margin-top:.5rem}
 .birthday-essay ol{list-style:decimal;padding-inline-start:2em;margin:1.2rem 0}
 .birthday-essay li{padding-inline-start:.3em;margin-bottom:.8em}
+
+#lake-guide{position:fixed;top:max(18px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));z-index:3;padding:14px 19px;border-radius:20px;border:1px solid #fff6;background:linear-gradient(120deg,#122c36be,#162c348f);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px #fffa,0 5px 26px #13313a22;color:#fff8e9;font:14px/1.45 system-ui,sans-serif}
+#lake-guide strong{font:34px/1.15 InstrumentSerif,Georgia,serif;letter-spacing:-.02em;margin-right:12px}
+#lake-guide a{display:block;color:#fce2a8;margin:4px 0;text-decoration:none;font-size:12px;font-variant-numeric:tabular-nums}
+#lake-guide a:hover{text-decoration:underline}
+#lake-guide small{font-size:10px;color:#f4f5ea}
+#lake-aerial[hidden],#lake-guide[hidden]{display:none}
+.lake-high :is(#wanderers,#travel-hit,#travel-speech){visibility:hidden}
+[data-theme=light] #scene-controls{background:#fff8ebeb;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);box-shadow:0 4px 22px #1629232e;border:1px solid #fff9}
+@media(max-width:600px){#lake-guide{padding:9px 14px;left:14px;top:max(14px,env(safe-area-inset-top))}#lake-guide strong{font-size:28px}#lake-guide div span{display:none}}
+
+.lake-label,#map-credit{position:fixed;z-index:1;background:#0c2835ba;color:#fff9df;letter-spacing:.01em;font:500 12px/1.4 system-ui,sans-serif}
+.lake-label{padding:5px 10px;white-space:nowrap;transform:translate(-50%,-125%);border:1px solid #fff6;border-radius:15px;box-shadow:0 3px 12px #0321372b;pointer-events:none}
+.lake-label::after{content:"";position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:6px;height:6px;border:1px solid #552a15;border-radius:50%;background:#ffdc83}
+#map-credit{right:4px;bottom:4px;padding:2px 5px;font-size:10px;border-radius:5px}
+.lake-label[hidden],#map-credit[hidden]{display:none}
+
+#light-scenes{position:fixed;z-index:4;top:max(18px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));display:flex;gap:3px;padding:4px;border:1px solid #ffffffe0;border-radius:30px;background:#fffaf0d9;box-shadow:0 5px 24px #092f3630;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font:550 13px/1.3 system-ui,sans-serif}
+#light-scenes button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:39px;padding:0 15px;border-radius:24px;color:#17443e;transition:background .25s,color .25s}
+#light-scenes svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#light-scenes button:hover{background:#12574815;text-decoration:none}
+#light-scenes button[aria-pressed=true]{color:#fffdf7;background:#144941;box-shadow:0 1px 4px #102a2f24}
+#light-scenes button:focus-visible{outline-offset:1px}
+@media(max-width:600px){
+  #light-scenes{right:50%;transform:translateX(50%);top:max(12px,env(safe-area-inset-top));width:max-content}
+  #light-scenes button{min-height:44px}
+  #lake-guide{top:calc(max(12px,env(safe-area-inset-top)) + 64px)}
+}
+@media(prefers-reduced-motion:reduce){#light-scenes button{transition:none}}

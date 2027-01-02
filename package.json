@@ -2,5 +2,8 @@
   "private": true,
   "dependencies": {
     "@vercel/blob": "2.9.0"
+  },
+  "scripts": {
+    "build": "node scripts/nainital.mjs"
   }
 }

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Hanuman’s Gada</title>
+  <defs>
+    <linearGradient id="gold">
+      <stop stop-color="#b96913"/>
+      <stop offset=".24" stop-color="#ffe396"/>
+      <stop offset=".42" stop-color="#fff2ae"/>
+      <stop offset=".68" stop-color="#fabc43"/>
+      <stop offset="1" stop-color="#b85a11"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(42 32 32)" stroke="#7b3b0b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" fill="url(#gold)">
+    <path d="M28.5 27h7l-1 35h-5z"/>
+    <path d="M29 46h6v15h-6z" fill="#b93716"/>
+    <path d="m29 50 6-3m-6 8 6-3m-6 8 6-3" stroke="#ffc05b" stroke-width="1.9"/>
+    <rect x="27.5" y="43" width="9" height="3.5" rx="1.7"/>
+    <path d="M27 62q0-1 2-1h6q2 0 2 1c0 4-3 4-5 6-2-2-5-2-5-6Z"/>
+    <path d="M26 2 32-6 38 2v5H26Z"/>
+    <path d="M32 2C22 2 14 8 14 17c0 8 6 12 12 15h12c6-3 12-7 12-15C50 8 42 2 32 2Z"/>
+    <path d="M32 2C18 7 18 23 28 32h8C46 23 46 7 32 2Z"/>
+    <path d="M32 2c-5 7-5 22 0 30 5-8 5-23 0-30Z"/>
+    <rect x="24" y=".5" width="16" height="4" rx="2"/>
+    <rect x="12.5" y="14" width="39" height="5.5" rx="2.75"/>
+    <path d="m27 16.75 5-4.5 5 4.5-5 4.5Z" fill="#bd3719" stroke="#fff0a1"/>
+    <path d="M24 31h16l-4 6h-8Z"/>
+    <rect x="22.5" y="29" width="19" height="4" rx="2"/>
+  </g>
+</svg>

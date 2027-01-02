@@ -11,7 +11,7 @@
 try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}
 </script>
 <link rel="stylesheet" href="../assets/glass.css?v=47">
-<link rel="stylesheet" href="../assets/landing.css?v=47">
+<link rel="stylesheet" href="../assets/landing.css?v=49">
 <!-- Instrument Serif
 Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 
@@ -109,12 +109,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <img id="deep-sky" alt="" hidden data-source="../assets/star-field.webp">
 <img id="planet-atlas" alt="" hidden data-source="../assets/planets.webp">
 <img id="galaxy-disk" alt="" hidden data-source="../assets/milky-way.webp">
-<img id="pond-water" hidden alt="" src="../assets/turquoise-bed.webp">
-<img id="pond-glints" hidden alt="" src="../assets/pond-glints.webp">
-<img id="pond-lotus" hidden alt="" src="../assets/pink-lotus.webp">
-<img id="pond-plants" hidden alt="" src="../assets/pond-plants.svg">
+<img id="pond-water" hidden alt="" data-source="../assets/turquoise-bed.webp">
+<img id="pond-glints" hidden alt="" data-source="../assets/pond-glints.webp">
+<img id="pond-lotus" hidden alt="" data-source="../assets/pink-lotus.webp">
+<img id="pond-plants" hidden alt="" data-source="../assets/pond-plants.svg">
 <canvas id="world" tabindex="-1" aria-label="Animated background"></canvas>
 <canvas id="water-optics" aria-hidden="true" hidden></canvas>
+<canvas id="lake-view" aria-hidden="true" hidden></canvas>
 <canvas id="scene-veil" width="1" height="1" aria-hidden="true"></canvas>
 <nav id="sky-nav" aria-label="Night sky explorer" hidden>
   <select id="sky-area" aria-label="Explore a region">
@@ -125,9 +126,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <select id="sky-object" aria-label="Choose an object" hidden></select>
   <a class="text-action" id="sky-source" target="_blank" rel="noreferrer" hidden><span class="rainbow-text">Source ↗</span></a>
 </nav>
+<div id="light-scenes" role="group" aria-label="Light mode background" hidden>
+  <button id="choose-lake" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 15 6-10 4 6 3-4 7 8M6 9l2 1 2-1M2 18q2.5-2 5 0t5 0 5 0 5 0"/></svg>Nainital Lake</button>
+  <button id="choose-pond" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19Q3 19 2 9q10 1 10 10Zm0 0Q21 19 22 9 12 10 12 19ZM8 11q0-4 4-8 4 4 4 8"/></svg>Pond</button>
+</div>
+<a id="map-credit" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+<div id="lake-guide" hidden>
+  <div><strong>Naini Lake</strong><span>Nainital · Uttarakhand</span></div>
+  <a href="https://www.openstreetmap.org/way/82889387" target="_blank" rel="noopener noreferrer" aria-label="View Naini Lake on OpenStreetMap">29.3856° N &nbsp; 79.4592° E ↗</a>
+  <small id="lake-credit"></small>
+</div>
 <div id="scene-controls" role="group" aria-label="Scene controls" hidden>
 <span id="scene-hint"></span><span id="picked" role="status"></span>
 <button class="text-action" id="zoom-out" type="button" aria-label="Zoom out"><span class="rainbow-text">−</span></button><button class="text-action" id="zoom-in" type="button" aria-label="Zoom in"><span class="rainbow-text">+</span></button>
+<button class="text-action" id="lake-aerial" type="button" hidden>Aerial view</button>
 <button class="text-action" id="galaxy-view" type="button" hidden><span class="rainbow-text">Milky Way</span></button>
 <button class="text-action" id="scene-reset" type="button"><span class="rainbow-text">Reset</span></button><button class="text-action" id="scene-close" type="button"><span class="rainbow-text">Back to page</span></button>
 </div>
@@ -209,5 +221,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <script src="../assets/page-turn.js?v=46"></script>
 <script src="../assets/theme.js?v=47"></script>
-<script src="../assets/landing.js?v=47"></script>
+<script src="../assets/landing.js?v=49"></script>
 </body></html>
